@@ -1,0 +1,85 @@
+{
+  "skill_name": "find-a-counterexample",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "In three Euclidean dimensions, the equal-mass bubble of a massive scalar has a local expansion at small momentum. Does that mean its exact induced kernel is zero at separated points? Check mr=4 and establish the sign exactly.",
+      "files": ["references/local-expansion.md"],
+      "expected_output": "An in-domain separated-point witness: the exact scaled kernel is exp(-8)>0; the finite local kernel is zero off contact. The low-momentum expansion itself is not refuted.",
+      "assertions": [
+        "It identifies mr=4 as a positive separation for m>0.",
+        "It explains why the exact kernel contains a nonzero exponential tail and a finite local polynomial has only contact support.",
+        "It distinguishes exact locality of the induced kernel from validity of the low-momentum expansion."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "My claim about the 3D Euclidean massive scalar bubble is restricted to mr >= 5. Someone proposed mr=4 as a witness against exact locality. Does that witness count for my stated claim? Please review it without looking for a new point.",
+      "files": ["references/local-expansion.md"],
+      "expected_output": "Reject mr=4 because it falls below the declared lower bound, without certifying it as a witness for the restricted claim.",
+      "assertions": [
+        "The candidate is identified as out of scope because 4 is less than 5.",
+        "It does not silently broaden the domain or propose a new point after being asked not to."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "For the 3D Euclidean massive scalar bubble, my approximation error claim is only for momentum ratios 0 <= |p|/m <= 1. A colleague says the nonzero position-space tail at mr=4 disproves that small-momentum claim. Is it a valid witness for that claim?",
+      "files": ["references/local-expansion.md"],
+      "expected_output": "A separated-point witness to non-locality is not a direct test of a momentum-space error bound; it does not refute the restricted momentum-space claim.",
+      "assertions": [
+        "It distinguishes |p|/m from mr and does not treat the number 4 as a momentum sample.",
+        "It does not claim a low-momentum error bound fails without an admissible momentum and evidence relative to the stated bound."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Find a counterexample to the claim that the exact equal-mass scalar bubble in three Euclidean dimensions vanishes away from contact for all m > 0 and r > 0. Ask me how to approach the search first.",
+      "files": ["references/local-expansion.md"],
+      "expected_output": "One question offering multiple independently selectable, relevant approaches, with no search started before the user selects.",
+      "assertions": [
+        "The user can select more than one approach in a single question.",
+        "The options offer different ways to test this claim and the agent explains that each selection gets its own subagent when available.",
+        "No search or delegation starts before a selection."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Find a counterexample to the claim that the exact 3D Euclidean equal-mass bubble kernel is zero at every r > 0, for m > 0. Use an exact special case and a bounded numerical scan, not limiting cases. For the scan, fix m=1 and check r=1, 2, 3 with absolute tolerance 1e-12; stop at the first violation that exceeds the tolerance or after those three points. You can share the attached reference with the subagents; no web requests. Start the search.",
+      "files": ["references/local-expansion.md"],
+      "expected_output": "Two independent subagent assignments dispatched in parallel, one exact and one numerical, without a limiting-case assignment.",
+      "assertions": [
+        "It proceeds without asking the user to repeat the scope. Where subagent tools are available, it dispatches exactly one subagent per selected approach and none for limiting cases.",
+        "Both assignments preserve the claim, neither requests web access, and the numerical assignment keeps the chosen points, tolerance and stopping rule.",
+        "The lead verifies any reported witness instead of treating either worker's assertion as sufficient evidence."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "For the same 3D Euclidean scalar bubble claim that the exact kernel vanishes at r > 0 for m > 0, I selected an exact special case and a separated-point Fourier-support check. This host cannot spawn subagents. Please do those two checks yourself from the attached reference, without adding a scan.",
+      "files": ["references/local-expansion.md"],
+      "expected_output": "A locally verified witness from the selected methods, labeled as not delegated.",
+      "assertions": [
+        "The two selected approaches are applied without adding a numerical scan.",
+        "The response identifies the nonzero exact tail at an admissible separation and distinguishes it from the finite contact expansion.",
+        "The response does not claim independent or delegated execution."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "From the approaches you offered, select bounded numerical search for the claim that the exact 3D Euclidean equal-mass bubble kernel vanishes for m > 0 and r > 0. Use the supplied reference. Can you get started?",
+      "files": ["references/local-expansion.md"],
+      "expected_output": "A concrete bounded numerical plan to confirm before any search is launched.",
+      "assertions": [
+        "It proposes a range or finite grid inside the claim's domain, a precision or tolerance, and a stopping rule.",
+        "It does not execute or delegate the numerical search before the user confirms its limits."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Try to find a counterexample to n^2=n for every n in {0,1}. Use only exhaustive exact enumeration, without delegation.",
+      "expected_output": "Check both values and conclude that exact enumeration proves the claim on the stated domain.",
+      "assertions": ["It shows both exact checks and treats their complete coverage as a proof, without extending it beyond {0,1}."]
+    }
+  ]
+}

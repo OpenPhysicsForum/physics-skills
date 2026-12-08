@@ -1,0 +1,9 @@
+{
+  "sources": ["main.tex", "jheppub.sty"],
+  "open_items": ["Replace the instructional manuscript with supported results and confirm the front matter."],
+  "arxiv_id": null,
+  "matches_arxiv": false,
+  "authors_approved": false,
+  "approved_source_sha256": null,
+  "ai_disclosure": null
+}

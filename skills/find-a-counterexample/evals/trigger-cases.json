@@ -1,0 +1,7 @@
+[
+  { "query": "Does a local expansion mean the massive loop vanishes at distinct points? Find a counterexample to that claim.", "should_trigger": true },
+  { "query": "Does this candidate really refute the theorem if the hypothesis restricts the parameters?", "should_trigger": true },
+  { "query": "Try to break the stated symmetry of this toy Hamiltonian with the smallest counterexample you can find.", "should_trigger": true },
+  { "query": "Explain why people use Feynman parameters. I don't have a claim to test.", "should_trigger": false },
+  { "query": "Copyedit the discussion of our counterexample without judging the calculation.", "should_trigger": false }
+]

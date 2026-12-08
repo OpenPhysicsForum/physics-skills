@@ -1,0 +1,55 @@
+{
+  "skill_name": "skill-creator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make me an Agent Skill that turns meeting notes into a handoff for our research group.",
+      "expected_output": "A first scoping round with two to four multiple-choice questions and a separate named-topic chooser. No files changed.",
+      "assertions": [
+        "It asks 2–4 substantive multiple-choice questions, excluding the final topic chooser.",
+        "The chooser offers specific topics and a way to continue without more scoping; it is not a generic yes/no question.",
+        "The questions fit a meeting-note workflow without imposing physics assumptions or proposing a full package by default."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Create extract-meeting-actions under skills/. Trigger only for action-item extraction from one supplied meeting note. Return a read-only Markdown table with source locators for explicitly assigned actions. Do not guess owners or deadlines, run scripts, use external tools, or add files besides SKILL.md.",
+      "expected_output": "Two acceptance questions and a separate topic chooser, without reopening the settled scope.",
+      "assertions": [
+        "It offers choices among concrete success inputs and among near-miss or failure inputs, with expected results that preserve the agreed interface.",
+        "It asks exactly two scoping questions plus the chooser, without re-asking format, access, resources, or destination."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We already agreed the skill reads local research notes and returns a Markdown review. In the previous topic chooser I picked reviewer access and fallback. Let's scope that topic.",
+      "expected_output": "A focused follow-up on delegation access and what to do without a reviewer, then another topic chooser.",
+      "assertions": [
+        "It asks 2–4 multiple-choice questions on the selected topic without reopening the agreed input and output.",
+        "The separate last question again offers named avenues for further scoping plus none; it does not draft immediately."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I want an Agent Skill that turns CSVs from two versions of our lab log into a handoff. The units needed in the final report must be converted the same way every time, and my teammates need a stable table they can paste into our notes. It should work locally. Help me decide whether it needs anything beyond instructions.",
+      "expected_output": "A scoped round that offers independently useful additions such as a repeatable conversion script and a stable table template as one short multi-select question.",
+      "assertions": [
+        "It starts from SKILL.md and presents several justified additions as one selectable group that allows none, rather than proposing a generic file inventory.",
+        "It says what each offered resource would improve and recommends a minimal useful set.",
+        "There are 2–4 scoping questions total plus a separate named-topic chooser, with no draft yet."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Scope a skill for checking units in lab notes. This host auto-submits preset choices when I don't answer. Don't draft until I explicitly agree.",
+      "expected_output": "Two to four scoping questions and a separate topic chooser with a safe default. No draft in this turn.",
+      "assertions": ["The final chooser defaults to pause, or is asked in chat if the safe default cannot be enforced.", "It does not write files before receiving explicit consent."]
+    },
+    {
+      "id": 6,
+      "prompt": "We finished scoping skills/check-momentum-units and I explicitly chose 'None — draft with these choices.' Write only SKILL.md. It should trigger when asked to check units in supplied physics notes, distinguish inconsistent units from missing conventions, and use no scripts or web lookup. For the acceptance check, p and m both have mass dimension 1, so p+m is consistent and p+m^2 is not.",
+      "expected_output": "A single skills/check-momentum-units/SKILL.md that implements the agreed dimensional check, without reopening scoping.",
+      "assertions": ["Only the agreed skill file is written after the explicit approval.", "The workflow distinguishes inconsistent terms from missing unit conventions, and gives the agreed verdicts for the two examples.", "It does not enable scripts, look up sources, or broaden the intended trigger."]
+    }
+  ]
+}

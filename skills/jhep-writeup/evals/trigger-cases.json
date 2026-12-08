@@ -1,0 +1,6 @@
+[
+  { "query": "Use these confirmed results and sources to start a short JHEP draft.", "should_trigger": true },
+  { "query": "Can you preflight our jheppub manuscript and check whether the source archive can be handed off?", "should_trigger": true },
+  { "query": "Find papers about massive scalar bubbles on arXiv. Don't draft any manuscript.", "should_trigger": false },
+  { "query": "Explain what the Journal of High Energy Physics publishes in one sentence.", "should_trigger": false }
+]

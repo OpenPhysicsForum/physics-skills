@@ -1,0 +1,25 @@
+# Physics Research Skills
+
+A shared collection built on the [Agent Skills standard](https://agentskills.io/home).
+
+## Skill structure
+
+Put each new skill in `skills/<name>/`. The required `SKILL.md` starts with YAML frontmatter: `name` matches the folder, and `description` says what the skill does and when to use it. Follow it with a short workflow that links to optional files only when needed.
+
+```text
+skills/<name>/
+├── SKILL.md      # required: metadata and instructions
+├── scripts/      # optional: runnable code
+├── references/   # optional: notes and source material
+└── assets/       # optional: templates, data, or media
+```
+
+## Skill catalog
+
+- [`find-a-counterexample`](skills/find-a-counterexample/SKILL.md) — look for cases that violate a claim.
+- [`jhep-writeup`](skills/jhep-writeup/SKILL.md) — draft a JHEP paper from your notes.
+- [`skill-creator`](skills/skill-creator/SKILL.md) — write a reusable skill for a specific workflow.
+
+## Contribute
+
+Add a skill for a repeatable physics research task. See the [contribution guide](CONTRIBUTING.md).
