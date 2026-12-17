@@ -16,6 +16,8 @@ skills/<name>/
 
 ## Skill catalog
 
+- [`scientific-work-explainer`](skills/scientific-work-explainer/SKILL.md) — turn a scientific paper into a layered explanation and an expandable HTML reader.
+
 - [`find-a-counterexample`](skills/find-a-counterexample/SKILL.md) — look for cases that violate a claim.
 - [`jhep-writeup`](skills/jhep-writeup/SKILL.md) — draft a JHEP paper from your notes.
 - [`skill-creator`](skills/skill-creator/SKILL.md) — write a reusable skill for a specific workflow.

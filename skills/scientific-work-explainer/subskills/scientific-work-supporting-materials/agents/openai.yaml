@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific Work Supporting Materials"
+  short_description: "Find talks, code, and data tied to a specific paper"
+  default_prompt: "Use $scientific-work-supporting-materials to find and verify talks, code, data, and other resources for this paper, then add a separate Supporting Materials section below Source References."

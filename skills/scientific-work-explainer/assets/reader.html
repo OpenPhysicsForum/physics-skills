@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>__TITLE__</title>
+  <style>
+    :root { color-scheme: light; --paper: #fbfaf6; --ink: #202c2b; --muted: #5b6864; --line: #d8ded6; --accent: #246b5c; --wash: #e5eee7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Georgia, 'Times New Roman', serif; }
+    a { color: var(--accent); text-underline-offset: .19em; }
+    a:hover { text-decoration-thickness: 2px; }
+    button, summary, .sidebar, .eyebrow, .breadcrumbs, .section-label, .node-meta, .sources, .supporting-materials { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    button { color: var(--ink); border: 1px solid var(--line); background: transparent; border-radius: 5px; padding: .42rem .65rem; cursor: pointer; }
+    button:hover { background: var(--wash); }
+    :focus-visible { outline: 3px solid #b87431; outline-offset: 3px; }
+    .skip { position: fixed; left: 1rem; top: -8rem; padding: .7rem; z-index: 5; background: white; }
+    .skip:focus { top: 1rem; }
+    .layout { min-height: 100vh; }
+    .sidebar { padding: 1.5rem max(1.25rem, calc((100vw - 1180px) / 2)); border-bottom: 1px solid var(--line); background: #f1f3ec; min-width: 0; }
+    .brand { display: block; color: var(--ink); font-size: 1.18rem; font-weight: 650; text-decoration: none; line-height: 1.45; }
+    .eyebrow { font-size: .68rem; font-weight: 650; text-transform: uppercase; letter-spacing: .15em; color: var(--accent); margin-bottom: .65rem; }
+    .tree-help { color: var(--muted); font-size: .79rem; line-height: 1.6; }
+    .tree-controls { display: flex; gap: .4rem; margin: 1.2rem 0 1.4rem; flex-wrap: wrap; }
+    .tree-controls button { font-size: .75rem; }
+    .map-heading { font-size: 1.35rem; font-weight: 650; margin: 1.2rem 0 .25rem; }
+    .tree-controls { margin: .8rem 0; }
+    .graph-viewport { overflow: auto; min-height: 180px; max-height: 72vh; border: 1px solid #c1cec0; border-radius: 8px; background-color: #fbfcf8; background-image: radial-gradient(#d6dfd4 .8px, transparent .8px); background-size: 18px 18px; overscroll-behavior: contain; }
+    .graph-stage { position: relative; margin: 0 auto; }
+    .graph-edges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+    .graph-edges path.edge { fill: none; stroke: #718b79; stroke-width: 2; }
+    .graph-edges path.edge.on-path { stroke: var(--accent); stroke-width: 2.2; }
+    .flow-node { position: absolute; width: 260px; border: 1px solid #8fa991; border-radius: 7px; background: #fffefa; box-shadow: 0 2px 3px #2035240a; overflow-wrap: anywhere; }
+    .flow-node.expanded { background: #f5f7f0; border-color: #a0b7a1; box-shadow: none; }
+    .flow-node.expanded.selected { background: #edf3e9; border-color: var(--accent); }
+    .flow-node.expanded > .flow-node-link { background: #e7eee2; border-radius: 6px 6px 0 0; }
+    .logic-body { position: absolute; }
+    .logic-caption { position: absolute; left: 18px; margin: 0; color: var(--muted); font-size: 11px; line-height: 18px; }
+    .logic-legend { color: var(--muted); font-size: .75rem; line-height: 1.6; margin: .7rem 0 .3rem; }
+    .logic-join rect { fill: #eef4e9; stroke: #8ca38c; stroke-width: 1; }
+    .logic-join text { fill: #345348; font: 11px system-ui, sans-serif; text-anchor: middle; }
+    .flow-node.on-path { border-color: #7c9d83; }
+    .flow-node.selected { border: 2px solid var(--accent); background: #e5eee5; box-shadow: 0 0 0 3px #246b5c16; }
+    .flow-node-link { display: block; color: var(--ink); text-decoration: none; padding: 13px; border-radius: 6px; line-height: 20px; font-size: 14px; }
+    .flow-node-link:hover { background: #e8efe4; }
+    .flow-node-link .flow-label { display: block; font-weight: 600; }
+    .flow-title-line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .flow-node-link .flow-meta { display: block; color: var(--muted); font-size: 11px; line-height: 16px; margin-top: 9px; }
+    .flow-toggle { width: 100%; border: 0; border-top: 1px solid #d5dfd1; border-radius: 0 0 6px 6px; text-align: left; padding: 7px 13px; font-size: 12px; line-height: 18px; color: var(--accent); }
+    .map-status { font-size: .72rem; line-height: 1.5; color: var(--muted); margin: .6rem 0; }
+    .reading-controls { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; margin: .9rem 0; font: .8rem/1.5 system-ui, sans-serif; }
+    .read-selected { background: var(--accent); color: white; }
+    .read-selected:hover { background: #185444; }
+    .selection-status { color: var(--muted); }
+    .back-to-map { display: inline-block; margin-bottom: 1.2rem; font: .8rem/1.5 system-ui, sans-serif; }
+    main { width: 100%; max-width: 940px; margin: 0 auto; padding: 2rem clamp(1.4rem, 3.1vw, 3.5rem) 5rem; min-width: 0; }
+    .breadcrumbs { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: baseline; font-size: .74rem; line-height: 1.6; color: var(--muted); padding-bottom: 1.6rem; border-bottom: 1px solid var(--line); }
+    .breadcrumbs a { color: var(--muted); }
+    .breadcrumbs .divider { color: #9aa49c; }
+    h1 { font-size: clamp(1.95rem, 3.4vw, 3rem); font-weight: 500; line-height: 1.17; letter-spacing: -.025em; margin: 1.35rem 0 .7rem; overflow-wrap: anywhere; }
+    h2 { font-size: 1.45rem; font-weight: 500; margin: 2rem 0 .7rem; }
+    h3 { font-size: 1.15rem; margin: 1.7rem 0 .5rem; }
+    h4, h5, h6 { font-size: 1rem; }
+    .node-meta { font-size: .75rem; color: var(--muted); line-height: 1.65; margin: 0 0 2rem; }
+    .prose { font-size: 1.08rem; line-height: 1.78; overflow-wrap: break-word; }
+    .prose p { margin: 0 0 1.1em; }
+    .prose li { margin-bottom: .35em; }
+    .prose ul, .prose ol { padding-left: 1.5rem; }
+    .prose blockquote, .prose .note { margin: 1.5rem 0; border-left: 3px solid var(--accent); padding: .25rem 0 .25rem 1.2rem; color: var(--muted); }
+    .prose .key-step { background: #edf2e9; border-radius: 4px; padding: 1rem 1.2rem; }
+    .prose .routine { color: var(--muted); }
+    .prose pre, .prose .equation { overflow: auto; padding: .8rem; background: #f0f1eb; border-radius: 4px; }
+    .prose code { font-size: .85em; }
+    .prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .9em; margin: 1.5rem 0; }
+    .prose th, .prose td { text-align: left; border-bottom: 1px solid var(--line); padding: .6rem .8rem; vertical-align: top; }
+    .prose caption { text-align: left; font-weight: 600; margin-bottom: .5rem; }
+    .prose figure { margin: 1.6rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 5px; background: #fffefa; }
+    .prose img { display: block; max-width: 100%; height: auto; margin: 1rem auto; }
+    .prose figure img { margin: 0 auto; }
+    .prose figcaption { margin-top: .85rem; color: var(--muted); font-size: .85em; line-height: 1.6; }
+    .prose figcaption p:last-child { margin-bottom: 0; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: .3em 0; }
+    .section-label { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin: 0 0 .75rem; }
+    .next, .dependencies, .sources, .supporting-materials { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 2rem; }
+    .next ul { list-style: none; margin: 0; padding: 0; }
+    .next a { display: block; padding: .6rem 0; line-height: 1.45; }
+    .dependencies p, .sources li, .supporting-materials li { font-size: .82rem; line-height: 1.65; }
+    .sources ol, .supporting-materials ol { margin: 0; padding-left: 1.25rem; }
+    .sources li, .supporting-materials li { padding: .2rem 0; overflow-wrap: anywhere; }
+    .source-group-title { font-size: .82rem; font-weight: 600; margin: 1rem 0 .35rem; }
+    .section-label + .source-group-title { margin-top: 0; }
+    .source-description { margin: .15rem 0 .2rem; color: var(--muted); }
+    .audience { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .73rem; color: var(--muted); line-height: 1.65; }
+    .math-note { font-family: system-ui, sans-serif; font-size: .75rem; color: var(--muted); margin-top: 2rem; }
+    .site-footer { max-width: 940px; margin: 0 auto; padding: 1.2rem clamp(1.4rem, 3.1vw, 3.5rem) 2rem; border-top: 1px solid var(--line); color: var(--muted); font: .82rem/1.65 system-ui, sans-serif; overflow-wrap: anywhere; }
+    .site-footer p { margin: 0 0 .4rem; }
+    .site-footer p:last-child { margin-bottom: 0; }
+    noscript { display: block; padding: 2rem; }
+    .template-notice { padding: .8rem 1.35rem; background: #fff1cf; color: #5c471e; border-bottom: 1px solid #ddc78c; font: .85rem/1.6 system-ui, sans-serif; }
+    .template-notice[hidden] { display: none; }
+    @media (max-width: 1150px) {
+      .sidebar { padding: 1.2rem; }
+      .brand { font-size: 1rem; }
+      .audience { display: none; }
+      .tree-controls { margin: .7rem 0; }
+      main { padding: 1.4rem 1.3rem 3rem; margin: 0 auto; }
+      .prose { font-size: 1rem; }
+    }
+    @media print {
+      .sidebar, .skip, .next, .back-to-map { display: none; }
+      .layout { min-height: 0; }
+      main { max-width: none; padding: 0; }
+      .prose figure { break-inside: avoid; page-break-inside: avoid; background: white; padding: .7rem; }
+      .prose img { max-height: 8in; object-fit: contain; }
+      .prose figcaption { color: #333; }
+      .site-footer { max-width: none; padding: 1rem 0 0; margin-top: 2rem; break-inside: avoid; color: #333; }
+    }
+  </style>
+  <!--MATH_ASSETS-->
+</head>
+<body>
+  <a class="skip" href="#reader-main">Skip to explanation</a>
+  <noscript>The main result and overview are shown below. Enable JavaScript to expand the result into its logic diagram and switch explanations.</noscript>
+  <div class="template-notice" id="template-notice" hidden><strong>Template preview — sample content.</strong> This file shows the reader's layout. Open the generated <code>index.html</code> to read a scientific work.</div>
+  <div class="layout">
+    <aside class="sidebar" id="flowchart-panel" aria-label="Explanation flowchart">
+      <div class="eyebrow">Logic flow reader</div>
+      <a class="brand" id="work-title">__TITLE__</a>
+      <h2 class="map-heading" id="map-heading" tabindex="-1">Logic flow</h2>
+      <p class="tree-help">Click a block to open its internal argument and select its explanation. Follow the arrows from left to right, scrolling sideways when needed. Parallel parts have no arrow between them.</p>
+      <div class="tree-controls"><button id="expand-all" type="button">Expand all</button><button id="collapse-all" type="button">Collapse all</button></div>
+      <div class="graph-viewport" id="graph-viewport" role="region" aria-label="Interactive left-to-right explanation flowchart; scroll horizontally to explore" tabindex="0">
+        <!--INITIAL_GRAPH_START--><div class="graph-stage" id="graph-stage">
+          <svg class="graph-edges" id="graph-edges" aria-hidden="true"></svg>
+          <div id="graph-nodes"></div>
+        </div><!--INITIAL_GRAPH_END-->
+      </div>
+      <p class="logic-legend">Enclosing boxes show levels of detail. <strong>Both required</strong> joins inputs used together.</p>
+      <p class="map-status" id="map-status" role="status" aria-live="polite"></p>
+      <div class="reading-controls"><button class="read-selected" id="read-selected" type="button">Read selected explanation ↓</button><span class="selection-status" id="selection-status"></span></div>
+      <p class="audience" id="audience"></p>
+    </aside>
+    <main id="reader-main" tabindex="-1">
+      <a class="back-to-map" href="#flowchart-panel" id="back-to-map">↑ Back to flowchart</a>
+      <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumb"></nav>
+      <article id="article"><!--INITIAL_ARTICLE--></article>
+    </main>
+  </div>
+  <!--SITE_FOOTER-->
+  <script type="application/json" id="reader-data">__READER_DATA__</script>
+  <script>
+    (() => {
+      'use strict';
+      const rawData = document.getElementById('reader-data').textContent.trim();
+      const isTemplatePreview = /^__[A-Z_]+__$/.test(rawData);
+      let data;
+      if (isTemplatePreview) {
+        const source = [{label: 'Illustrative structure only; no scientific claim is made.'}];
+        data = {
+          title: 'Scientific work reader · template preview',
+          audience: 'This sample tree demonstrates navigation. The generated index.html contains the paper explanation.',
+          root_id: 'main-result',
+          nodes: [
+            {id:'main-result', title:'The main result and its proof strategy', children:['key-idea','assembly'], logic:[{from:['key-idea'],to:'assembly',label:'Use the central result'}],
+              summary_html:'<p>This is a sample tree for the reusable reader template. It demonstrates how a paper\'s explanation can be organized; it contains no paper-specific findings.</p><p>The root of a real explanation states the result and its scope, then explains the <a href="#node=key-idea">central idea that overcomes the obstacle</a> and <a href="#node=assembly">how the parts establish the result</a>. Click either box to explore it.</p>', sources:source, dependencies:[]},
+            {id:'key-idea', title:'The key idea that resolves the obstacle', children:['construction','estimate'], logic:[{from:['construction'],to:'estimate',label:'Estimate the constructed object'}],
+              summary_html:'<p>A branch summary explains its local goal before introducing details. This sample divides the goal into <a href="#node=construction">constructing the needed object</a> and <a href="#node=estimate">establishing the estimate it must satisfy</a>.</p><p>The summary would explain how these two results combine. Each child then supplies its own justification.</p>', sources:source, dependencies:[]},
+            {id:'construction', title:'Construct the needed object', children:[],
+              content_html:'<p>A leaf contains the complete explanation of one coherent part, including assumptions, reasoning, and source references. It should fit clearly within roughly three to five ordinary pages, and can be much shorter.</p>', sources:source, dependencies:[]},
+            {id:'estimate', title:'Establish the decisive estimate', children:[],
+              content_html:'<p>This sample leaf stands for a key derivation. In a real paper, it would explain the difficult step, why it works, and how its conclusion supplies the promised input to the parent.</p>', sources:source, dependencies:[]},
+            {id:'assembly', title:'Combine the parts to obtain the result', children:[],
+              content_html:'<p>The final assembly names the inputs it uses, checks their compatibility, and shows how they imply the stated conclusion. Its explanation can remain short when those implications are routine for the intended reader.</p><p>Use the map or the breadcrumb to return to the overview.</p>', sources:source, dependencies:['key-idea']}
+          ]
+        };
+        document.getElementById('template-notice').hidden = false;
+      } else {
+        try { data = JSON.parse(rawData); }
+        catch (error) {
+          document.getElementById('reader-main').textContent = 'The explanation data could not be read. Rebuild index.html from the work JSON file.';
+          document.getElementById('map-status').textContent = 'Unable to load the explanation data.';
+          return;
+        }
+      }
+      const nodes = new Map(data.nodes.map(node => [node.id, node]));
+      const parents = new Map();
+      const branches = new Map();
+      const graphCards = new Map();
+      const $ = id => document.getElementById(id);
+      let currentId = null;
+      const make = (tag, text, className) => {
+        const el = document.createElement(tag);
+        if (text !== undefined) el.textContent = text;
+        if (className) el.className = className;
+        return el;
+      };
+      const nodeLink = (id, className) => {
+        const link = make('a', nodes.get(id).title, className);
+        link.href = '#node=' + id;
+        return link;
+      };
+      for (const node of nodes.values()) for (const child of node.children) parents.set(child, node.id);
+      for (const node of nodes.values()) {
+        if (node.children.length) branches.set(node.id, {open: false});
+      }
+      $('work-title').textContent = data.title;
+      $('work-title').href = '#node=' + data.root_id;
+      $('audience').textContent = 'Written for: ' + data.audience;
+      $('expand-all').addEventListener('click', () => { branches.forEach(branch => { branch.open = true; }); drawGraph(); revealGraphNode(currentId || data.root_id); });
+      $('collapse-all').addEventListener('click', () => { branches.forEach(branch => { branch.open = false; }); drawGraph(); revealGraphNode(data.root_id); });
+      function pathTo(id) {
+        const path = [id];
+        while (parents.has(path[0])) path.unshift(parents.get(path[0]));
+        return path;
+      }
+      function wrapText(text, width = 29) {
+        const lines = [];
+        let line = '';
+        for (const word of text.trim().split(/\s+/)) {
+          if (line && (line + ' ' + word).length > width) { lines.push(line); line = ''; }
+          let remaining = word;
+          while (remaining.length > width) { lines.push(remaining.slice(0, width)); remaining = remaining.slice(width); }
+          line = line ? line + ' ' + remaining : remaining;
+        }
+        if (line) lines.push(line);
+        return lines.length ? lines : [''];
+      }
+      // Each expanded block has its own left-to-right directed graph. Frames
+      // express nesting; only authored prerequisite relations create arrows.
+      function layoutLogicNode(id, byId, openIds, selectedId) {
+        const node = byId.get(id), lines = wrapText(node.title);
+        const headerHeight = lines.length * 20 + 51 + (node.children.length ? 33 : 0) + (id === selectedId ? 4 : 2);
+        const result = {id, lines, headerHeight, width:260, height:headerHeight, children:[], connections:[]};
+        if (!node.children.length || !openIds.has(id)) return result;
+        const childLayouts = new Map(node.children.map(child => [child, layoutLogicNode(child, byId, openIds, selectedId)]));
+        const ranks = new Map(node.children.map(child => [child, 0]));
+        const incoming = new Map(node.children.map(child => [child, 0]));
+        const outgoing = new Map(node.children.map(child => [child, []]));
+        const byTarget = new Map();
+        for (const rule of node.logic) {
+          if (!byTarget.has(rule.to)) byTarget.set(rule.to, {from:[], to:rule.to, labels:[]});
+          const combined = byTarget.get(rule.to);
+          combined.from.push(...rule.from); combined.labels.push(rule.label);
+          for (const from of rule.from) { outgoing.get(from).push(rule.to); incoming.set(rule.to, incoming.get(rule.to) + 1); }
+        }
+        const ready = node.children.filter(child => incoming.get(child) === 0);
+        let processed = 0;
+        while (ready.length) {
+          const from = ready.shift(); processed++;
+          for (const to of outgoing.get(from)) {
+            ranks.set(to, Math.max(ranks.get(to), ranks.get(from) + 1));
+            incoming.set(to, incoming.get(to) - 1);
+            if (incoming.get(to) === 0) ready.push(to);
+          }
+        }
+        if (processed !== node.children.length) throw new Error('Cyclic logic inside ' + id);
+        const connections = [...byTarget.values()].map(rule => {
+          const prefix = rule.from.length > 1 ? (rule.from.length === 2 ? 'Both required' : 'All ' + rule.from.length + ' required') : '';
+          const labelLines = [...(prefix ? [prefix] : []), ...wrapText(rule.labels.join(' · '), 34)];
+          return {...rule, labelLines, labelHeight:labelLines.length * 16 + 10,
+            labelWidth:Math.max(100, Math.max(...labelLines.map(line => line.length)) * 6.5 + 20)};
+        });
+        const columns = [];
+        for (const child of node.children) (columns[ranks.get(child)] ||= []).push(child);
+        const incomingLabels = new Map(connections.map(rule => [rule.to, rule]));
+        // A tall relation label needs its own vertical space even when its
+        // target is a short leaf. Both remain centered in the same slot.
+        const slotHeights = new Map(node.children.map(child => [child,
+          Math.max(childLayouts.get(child).height, (incomingLabels.get(child)?.labelHeight || 0) + 16)]));
+        const columnWidths = columns.map(column => Math.max(...column.map(child => childLayouts.get(child).width)));
+        const columnHeights = columns.map(column => column.reduce((sum, child) => sum + slotHeights.get(child), 0) + (column.length - 1) * 28);
+        const skipCount = connections.reduce((sum, rule) => sum + rule.from.filter(from => ranks.get(rule.to) > ranks.get(from) + 1).length, 0);
+        const topGutter = skipCount ? 24 + skipCount * 18 : 0;
+        const bodyHeight = Math.max(...columnHeights) + topGutter;
+        const skipExits = columns.map((_, rank) => connections.reduce((sum, rule) =>
+          sum + rule.from.filter(from => ranks.get(from) === rank && ranks.get(rule.to) > rank + 1).length, 0));
+        const columnStarts = [], corridors = new Map();
+        const positions = new Map();
+        let x = 0;
+        columns.forEach((column, rank) => {
+          if (rank) {
+            const labelsHere = connections.filter(rule => ranks.get(rule.to) === rank);
+            const exitSpace = skipExits[rank - 1] * 18;
+            labelsHere.forEach((rule, index) => corridors.set(rule.to, x + 20 + exitSpace + index * 18));
+            x += Math.max(100, ...labelsHere.map(rule => rule.labelWidth + 68))
+              + exitSpace + Math.max(0, labelsHere.length - 1) * 18;
+          }
+          columnStarts[rank] = x;
+          let y = topGutter + (bodyHeight - topGutter - columnHeights[rank]) / 2;
+          for (const child of column) {
+            const layout = childLayouts.get(child);
+            positions.set(child, {x, y:y + (slotHeights.get(child) - layout.height) / 2,
+              width:layout.width, height:layout.height, rank, layout});
+            result.children.push({id:child, ...positions.get(child)});
+            y += slotHeights.get(child) + 28;
+          }
+          x += columnWidths[rank];
+        });
+        const bodyWidth = x;
+        const usedExits = columns.map(() => 0);
+        let skipLane = 0;
+        for (const rule of connections) {
+          const target = positions.get(rule.to), ty = target.y + target.height / 2;
+          const labelLeft = target.x - 26 - rule.labelWidth;
+          const labelTop = ty - rule.labelHeight / 2;
+          const corridor = corridors.get(rule.to);
+          const paths = [];
+          for (const from of rule.from) {
+            const source = positions.get(from), sx = source.x + source.width, sy = source.y + source.height / 2;
+            let path;
+            if (target.rank > source.rank + 1) {
+              const lane = 12 + skipLane++ * 18;
+              const exitX = columnStarts[source.rank] + columnWidths[source.rank] + 12 + usedExits[source.rank]++ * 18;
+              path = `M ${sx} ${sy} H ${exitX} V ${lane} H ${corridor} V ${ty} H ${labelLeft}`;
+            } else path = `M ${sx} ${sy} H ${corridor} V ${ty} H ${labelLeft}`;
+            paths.push({from, to:rule.to, d:path});
+          }
+          result.connections.push({...rule, x:labelLeft + rule.labelWidth / 2, y:labelTop, paths,
+            output:`M ${labelLeft + rule.labelWidth} ${ty} H ${target.x - 4}`});
+        }
+        result.bodyX = 18; result.bodyY = headerHeight + 35;
+        result.bodyWidth = bodyWidth; result.bodyHeight = bodyHeight;
+        result.width = bodyWidth + 38; result.height = result.bodyY + bodyHeight + 20;
+        return result;
+      }
+      function revealGraphNode(id) {
+        const card = graphCards.get(id);
+        if (!card) return;
+        const viewport = $('graph-viewport');
+        const link = card.querySelector('.flow-node-link').getBoundingClientRect(), view = viewport.getBoundingClientRect();
+        // An expanded frame can be much wider than the viewport. Its title is
+        // still at the left, so reveal that title rather than the empty center.
+        const titleWidth = Math.min(260, link.width);
+        const box = {left:link.left, right:link.left + titleWidth, width:titleWidth,
+          top:link.top, bottom:link.bottom, height:link.height};
+        const margin = 16;
+        if (box.left < view.left + margin || box.right > view.left + viewport.clientWidth - margin) {
+          viewport.scrollLeft += box.left - view.left - (viewport.clientWidth - box.width) / 2;
+        }
+        if (box.top < view.top + margin || box.bottom > view.top + viewport.clientHeight - margin) {
+          viewport.scrollTop += box.top - view.top - (viewport.clientHeight - box.height) / 2;
+        }
+      }
+      function drawGraph() {
+        const focused = document.activeElement;
+        const restoreId = focused?.closest('.flow-node')?.dataset.nodeId;
+        const restoreToggle = focused?.classList.contains('flow-toggle');
+        const selectedPath = new Set(currentId ? pathTo(currentId) : []);
+        const openIds = new Set([...branches].filter(([, branch]) => branch.open).map(([id]) => id));
+        const layout = layoutLogicNode(data.root_id, nodes, openIds, currentId);
+        const nextCards = new Map();
+        const ns = 'http://www.w3.org/2000/svg';
+        const svgElement = (tag, attrs) => {
+          const el = document.createElementNS(ns, tag);
+          for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+          return el;
+        };
+        function createCard(item, x, y) {
+          const {id} = item, node = nodes.get(id), expanded = item.children.length > 0;
+          const card = make('div', undefined, 'flow-node' + (expanded ? ' expanded' : '') + (selectedPath.has(id) ? ' on-path' : '') + (id === currentId ? ' selected' : ''));
+          card.dataset.nodeId = id;
+          card.style.left = x + 'px'; card.style.top = y + 'px';
+          card.style.width = item.width + 'px'; card.style.height = item.height + 'px';
+          const link = nodeLink(id, 'flow-node-link');
+          link.title = node.title; link.setAttribute('aria-label', node.title);
+          const label = make('span', undefined, 'flow-label');
+          item.lines.forEach(line => label.append(make('span', line, 'flow-title-line')));
+          link.replaceChildren(label);
+          link.append(make('span', node.children.length ? (expanded ? 'Summary · ' : 'Click to expand · ') + node.children.length + ' parts' : 'Full explanation', 'flow-meta'));
+          if (id === currentId) link.setAttribute('aria-current', 'page');
+          if (node.children.length) link.setAttribute('aria-expanded', String(expanded));
+          card.append(link);
+          if (node.children.length) {
+            const toggle = make('button', expanded ? '− Collapse steps' : '+ Expand steps', 'flow-toggle');
+            toggle.type = 'button';
+            toggle.setAttribute('aria-expanded', String(expanded));
+            toggle.setAttribute('aria-label', (expanded ? 'Collapse: ' : 'Expand: ') + node.title);
+            toggle.addEventListener('click', () => { branches.get(id).open = !branches.get(id).open; drawGraph(); revealGraphNode(id); });
+            card.append(toggle);
+          }
+          nextCards.set(id, card);
+          if (expanded) {
+            const caption = make('p', node.logic.length ? 'Prerequisites → conclusions' : node.children.length > 1 ? 'Parallel parts · no prerequisite arrows between them' : 'One part explains this result', 'logic-caption');
+            caption.style.top = item.headerHeight + 8 + 'px';
+            card.append(caption);
+            const body = make('div', undefined, 'logic-body');
+            body.style.left = item.bodyX + 'px'; body.style.top = item.bodyY + 'px';
+            body.style.width = item.bodyWidth + 'px'; body.style.height = item.bodyHeight + 'px';
+            const svg = svgElement('svg', {class:'graph-edges', width:item.bodyWidth, height:item.bodyHeight, viewBox:`0 0 ${item.bodyWidth} ${item.bodyHeight}`, 'aria-hidden':'true', 'data-scope':id});
+            const markerId = 'logic-arrow-' + id;
+            const defs = svgElement('defs', {});
+            const marker = svgElement('marker', {id:markerId, viewBox:'0 0 8 8', refX:'7', refY:'4', markerWidth:'8', markerHeight:'8', orient:'auto', markerUnits:'userSpaceOnUse'});
+            marker.append(svgElement('path', {d:'M 0 0 L 8 4 L 0 8 Z', fill:'#426e58'}));
+            defs.append(marker); svg.append(defs);
+            for (const connection of item.connections) {
+              const highlighted = connection.to === currentId || connection.from.includes(currentId);
+              for (const path of connection.paths) {
+                const line = svgElement('path', {class:'edge logic-edge' + (highlighted ? ' on-path' : ''), d:path.d, 'data-from':path.from, 'data-to':path.to});
+                const title = svgElement('title', {}); title.textContent = nodes.get(path.from).title + ' is used to establish ' + nodes.get(path.to).title;
+                line.append(title); svg.append(line);
+              }
+              svg.append(svgElement('path', {class:'edge logic-output' + (highlighted ? ' on-path' : ''), d:connection.output, 'marker-end':`url(#${markerId})`, 'data-to':connection.to}));
+              const join = svgElement('g', {class:'logic-join', 'data-inputs':connection.from.join(' '), 'data-to':connection.to});
+              join.append(svgElement('rect', {x:connection.x - connection.labelWidth / 2, y:connection.y, width:connection.labelWidth, height:connection.labelHeight, rx:6}));
+              connection.labelLines.forEach((line, index) => {
+                const text = svgElement('text', {x:connection.x, y:connection.y + 17 + index * 16}); text.textContent = line; join.append(text);
+              });
+              svg.append(join);
+            }
+            body.append(svg);
+            for (const child of item.children) body.append(createCard(child.layout, child.x, child.y));
+            card.append(body);
+          }
+          return card;
+        }
+        const stage = make('div', undefined, 'graph-stage'); stage.id = 'graph-stage';
+        stage.style.width = layout.width + 48 + 'px'; stage.style.height = layout.height + 48 + 'px';
+        const graphNodes = make('div'); graphNodes.id = 'graph-nodes';
+        graphNodes.append(createCard(layout, 24, 24)); stage.append(graphNodes);
+        // Keep the static/previous diagram until its complete replacement is ready.
+        $('graph-stage').replaceWith(stage);
+        graphCards.clear(); nextCards.forEach((card, id) => graphCards.set(id, card));
+        const hiddenCurrent = currentId && !graphCards.has(currentId);
+        $('map-status').textContent = graphCards.size + ' of ' + nodes.size + ' blocks shown' + (hiddenCurrent ? ' · The selected explanation is inside a collapsed block.' : ' · Click a block to inspect the next level.');
+        if (restoreId && graphCards.has(restoreId)) graphCards.get(restoreId).querySelector(restoreToggle ? '.flow-toggle' : '.flow-node-link')?.focus({preventScroll:true});
+      }
+      function sourceSections(entries) {
+        const list = sources => {
+          const citations = make('ol');
+          for (const source of sources) {
+            const citation = make('li');
+            if (source.url) {
+              const link = make('a', source.label);
+              link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+              citation.append(link);
+            } else citation.textContent = source.label;
+            if ('description' in source) citation.append(make('p', source.description, 'source-description'));
+            citations.append(citation);
+          }
+          return citations;
+        };
+        const primary = entries.filter(source => (source.category || 'primary') === 'primary');
+        const background = entries.filter(source => source.category === 'background');
+        const supporting = entries.filter(source => source.category === 'supporting');
+        const sources = make('section', undefined, 'sources');
+        sources.append(make('h2', 'Source references', 'section-label'));
+        if (background.length) {
+          for (const [title, group] of [['Paper and primary sources', primary], ['Background literature', background]]) {
+            if (group.length) sources.append(make('h3', title, 'source-group-title'), list(group));
+          }
+        } else sources.append(list(primary));
+        const sections = [sources];
+        if (supporting.length) {
+          const materials = make('section', undefined, 'supporting-materials');
+          materials.append(make('h2', 'Supporting Materials', 'section-label'), list(supporting));
+          sections.push(materials);
+        }
+        return sections;
+      }
+      function render(id, focus = false) {
+        if (!nodes.has(id)) {
+          currentId = null;
+          $('breadcrumbs').replaceChildren();
+          const title = make('h1', 'This node is not in the explanation.');
+          $('article').replaceChildren(title, nodeLink(data.root_id));
+          document.title = 'Node not found · ' + data.title;
+          $('selection-status').textContent = 'Select a box to read its explanation.';
+          drawGraph();
+          return;
+        }
+        currentId = id;
+        const node = nodes.get(id);
+        const path = pathTo(id);
+        for (const ancestor of path.slice(0, -1)) branches.get(ancestor).open = true;
+        const crumbs = [];
+        path.forEach((part, index) => {
+          if (index) {
+            const divider = make('span', '/', 'divider');
+            divider.setAttribute('aria-hidden', 'true');
+            crumbs.push(divider);
+          }
+          const crumb = part === id ? make('span', nodes.get(part).title) : nodeLink(part);
+          if (part === id) crumb.setAttribute('aria-current', 'page');
+          crumbs.push(crumb);
+        });
+        $('breadcrumbs').replaceChildren(...crumbs);
+        const title = make('h1', node.title);
+        const label = id === data.root_id ? 'Main explanation' : node.children.length ? 'Summary of this step' : 'Complete explanation of this step';
+        const meta = make('p', label + (node.children.length ? ' · ' + node.children.length + ' parts to explore' : ''), 'node-meta');
+        const prose = make('div', undefined, 'prose');
+        // Content is allowlist-validated and re-serialized by build_reader.py.
+        prose.innerHTML = node.children.length ? node.summary_html : node.content_html;
+        $('article').replaceChildren(title, meta, prose);
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(prose, {
+            delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}],
+            throwOnError: false, trust: false, strict: 'warn'
+          });
+        } else if (/\$|\\\(|\\\[/.test(prose.textContent)) {
+          $('article').append(make('p', 'Equations are shown in TeX notation in this edition.', 'math-note'));
+        }
+        if (node.children.length) {
+          const section = make('nav', undefined, 'next');
+          section.setAttribute('aria-label', 'Explore this step');
+          section.append(make('h2', 'Explore the parts', 'section-label'));
+          const list = make('ul');
+          for (const child of node.children) {
+            const row = make('li'); row.append(nodeLink(child)); list.append(row);
+          }
+          section.append(list); $('article').append(section);
+        }
+        if (node.dependencies.length) {
+          const section = make('section', undefined, 'dependencies');
+          section.append(make('h2', 'Context and related results', 'section-label'));
+          const paragraph = make('p');
+          node.dependencies.forEach((other, index) => { if (index) paragraph.append(' · '); paragraph.append(nodeLink(other)); });
+          section.append(paragraph); $('article').append(section);
+        }
+        $('article').append(...sourceSections(node.sources));
+        document.title = node.title + ' · ' + data.title;
+        drawGraph();
+        revealGraphNode(id);
+        $('selection-status').textContent = 'Selected: ' + node.title;
+        if (focus) {
+          $('reader-main').focus({preventScroll: true});
+          $('reader-main').scrollIntoView({block: 'start'});
+        }
+      }
+      function route(focus = false) {
+        if (location.hash === '#reader-main') { $('reader-main').focus(); return; }
+        const id = location.hash.startsWith('#node=') ? location.hash.slice(6) : data.root_id;
+        render(id, focus);
+      }
+      // Map selection preserves the diagram in view. Scrolling to prose is explicit.
+      $('read-selected').addEventListener('click', () => {
+        $('reader-main').focus({preventScroll:true});
+        $('reader-main').scrollIntoView({block:'start'});
+      });
+      $('back-to-map').addEventListener('click', event => {
+        event.preventDefault();
+        $('flowchart-panel').scrollIntoView({block:'start'});
+        revealGraphNode(currentId);
+        (graphCards.get(currentId)?.querySelector('.flow-node-link') || $('map-heading')).focus({preventScroll:true});
+      });
+      let focusReadingOnRoute = false;
+      document.addEventListener('click', event => {
+        const link = event.target.closest('a[href^="#node="]');
+        if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+          const id = link.getAttribute('href').slice(6);
+          focusReadingOnRoute = Boolean(link.closest('#reader-main'));
+          if (link.classList.contains('flow-node-link') && branches.has(id)) branches.get(id).open = true;
+          if (location.hash === '#node=' + id) {
+            event.preventDefault(); render(id, focusReadingOnRoute); focusReadingOnRoute = false;
+          }
+        }
+      });
+      window.addEventListener('hashchange', () => { route(focusReadingOnRoute); focusReadingOnRoute = false; });
+      route();
+    })();
+  </script>
+</body>
+</html>
