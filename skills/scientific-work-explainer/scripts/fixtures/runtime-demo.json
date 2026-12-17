@@ -1,0 +1,58 @@
+{
+  "title": "Synthetic reader regression example",
+  "audience": "Readers of a synthetic test fixture",
+  "root_id": "overview",
+  "nodes": [
+    {
+      "id": "overview",
+      "title": "How two independent inputs support the final conclusion",
+      "children": ["observation", "estimates", "conclusion"],
+      "logic": [
+        {
+          "from": ["observation", "estimates"],
+          "to": "conclusion",
+          "label": "Both independent inputs are required"
+        }
+      ],
+      "summary_html": "<p>This synthetic example tests reader navigation. The <a href=\"#node=observation\">first input</a> and the <a href=\"#node=estimates\">second input</a> jointly support a <a href=\"#node=conclusion\">final conclusion</a>.</p>",
+      "sources": [{"label": "Synthetic test fixture; not a source publication"}]
+    },
+    {
+      "id": "observation",
+      "title": "The first independent input",
+      "children": [],
+      "content_html": "<p>This leaf supplies the first input in the test graph.</p>",
+      "sources": [{"label": "Synthetic test fixture; first input"}]
+    },
+    {
+      "id": "estimates",
+      "title": "The second input contains two parallel cases",
+      "children": ["first-case", "second-case"],
+      "logic": [],
+      "dependencies": ["observation"],
+      "summary_html": "<p>The second input groups a <a href=\"#node=first-case\">first case</a> and a <a href=\"#node=second-case\">second case</a>. Their placement tests parallel disclosure without an arrow between them.</p>",
+      "sources": [{"label": "Synthetic test fixture; second input"}]
+    },
+    {
+      "id": "first-case",
+      "title": "The first parallel case",
+      "children": [],
+      "content_html": "<p>This leaf tests navigation into the first parallel case.</p>",
+      "sources": [{"label": "Synthetic test fixture; first case"}]
+    },
+    {
+      "id": "second-case",
+      "title": "The second parallel case",
+      "children": [],
+      "content_html": "<p>This leaf tests direct links into the second parallel case.</p>",
+      "sources": [{"label": "Synthetic test fixture; second case"}]
+    },
+    {
+      "id": "conclusion",
+      "title": "Both inputs support the final conclusion",
+      "children": [],
+      "content_html": "<p>This leaf is the common destination of the two authored prerequisite arrows.</p>",
+      "sources": [{"label": "Synthetic test fixture; conclusion"}]
+    }
+  ]
+}

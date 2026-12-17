@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific Work Slides"
+  short_description: "Turn a structured paper summary into HTML seminar slides"
+  default_prompt: "Use $scientific-work-slides to turn this structured scientific explanation into an HTML seminar deck at my requested slide count, starting with background, motivation, and the take-home message before selectively expanding the argument."

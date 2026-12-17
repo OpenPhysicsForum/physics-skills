@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific Work Explainer"
+  short_description: "Explain a paper through an expandable logic diagram"
+  default_prompt: "Use $scientific-work-explainer to turn this paper into a hierarchical explanation and an HTML logic diagram with expandable steps, explicit prerequisites, and parallel arguments for a researcher in the field."
