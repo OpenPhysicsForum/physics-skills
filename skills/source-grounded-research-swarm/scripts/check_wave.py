@@ -50,6 +50,26 @@ def assess(snapshot, now):
         return "reconcile", "Recheck and reserve uncertain handles " + ", ".join(unknown)
     if not active:
         return "idle", "Dispatch ready work or record and resolve the constraint"
+    if snapshot.get("mode") == "paper" or "paper" in snapshot:
+        paper = snapshot.get("paper")
+        if not isinstance(paper, dict):
+            raise ValueError("missing paper record")
+        for key in ("question", "source", "revision", "claim", "gap", "destination"):
+            if not isinstance(paper.get(key), str) or not paper[key].strip():
+                raise ValueError("missing paper." + key)
+        for job in active:
+            if job.get("decision") != snapshot["decision"]:
+                continue
+            if job.get("revision") != paper["revision"]:
+                continue
+            if job.get("test") != snapshot["next_test"]:
+                continue
+            if all(isinstance(job.get(k), str) and job[k].strip()
+                   for k in ("if_pass", "if_fail")) and (
+                    job["if_pass"].strip() != job["if_fail"].strip()):
+                break
+        else:
+            return "refocus", "Assign the decisive test on this revision with distinct outcomes"
     if not any(job.get("decision") == snapshot["decision"] for job in active):
         return "refocus", "No active job addresses the current decision"
     return "active", f"{len(active)} workers reported active. Verify evidence separately"

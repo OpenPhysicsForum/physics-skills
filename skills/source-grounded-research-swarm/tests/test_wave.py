@@ -44,3 +44,24 @@ class WaveTest(unittest.TestCase):
             self.state()
         with self.assertRaises(ValueError):
             instant("2030-01-01T09:00:00")
+
+    def test_paper(self):
+        self.wave["mode"] = "paper"
+        with self.assertRaises(ValueError):
+            self.state()
+        self.wave["paper"] = dict(question="Does the bound extend?",
+                                  source="Note section 2", revision="v3",
+                                  claim="Interior bound", gap="Endpoint",
+                                  destination="Theorem 1")
+        self.assertEqual(self.state(), "refocus")
+        self.job.update(revision="v3", test="Probe endpoint",
+                        if_pass="Include endpoint", if_fail="Include endpoint")
+        self.assertEqual(self.state(), "refocus")
+        self.job["if_fail"] = "Keep open interval"
+        self.assertEqual(self.state(), "active")
+        self.wave["jobs"].append(dict(self.job, handle="agent:8", test="Other"))
+        self.job["revision"] = "v2"
+        self.assertEqual(self.state(), "refocus")
+        self.wave["paper"]["source"] = " "
+        with self.assertRaises(ValueError):
+            self.state()

@@ -2,7 +2,7 @@
 name: source-grounded-research-swarm
 description: Coordinate an explicitly requested swarm ($swarm) including persistent /goal teams, paper development, resumption and handoff audits. Divide research claims, code changes or infrastructure work among workers, arrange independent checks and integrate results across authorized providers. Ordinary debugging, research questions and discussions of swarm design do not launch workers.
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # Swarm
@@ -21,7 +21,7 @@ Read relevant installed skills when their scope matches an assignment. For prose
 
 For `/goal $source-grounded-research-swarm …`, `$swarm goal …`, or an explicit request to keep a swarm working across turns, use [persistent coordination](references/persistence.md). Apply it on every continuation of that run, including after compaction. An unrelated active goal or a question about the skill does not request a team. Preserve ordinary one-shot swarms.
 
-For paper goals read [research](references/research.md) before dispatch. Carry the original question, primary sources, strongest defensible result and current obstacle into every wave. Keep independent investigation and review moving while the coordinator writes.
+For paper goals read [research](references/research.md) before dispatch. Use the paper snapshot in [persistence](references/persistence.md) at each handoff. Carry the original question, primary sources, strongest defensible result and current obstacle into every wave. Keep independent investigation and review moving while the coordinator writes.
 
 ## Choose by what could go wrong
 

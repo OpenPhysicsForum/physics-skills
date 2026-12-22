@@ -41,3 +41,22 @@ On resume and wave changes, use `python3 "$SKILL/scripts/check_wave.py" wave.jso
 Only put actual worker handles in jobs. Record timeouts as unknown unless a live check confirms running, idle, finished or stopped. Mark withdrawn optional tasks on the completion board with state superseded, required false, evidence and a reason. Keep every worker in the history. Identify the coordinator by ID in coordinator and use those exact IDs for author and reviewer. Never retire a required deliverable this way.
 
 Exit 0 means the snapshot records at least one active worker on the named decision. Exit 1 calls for action, exit 2 for input repair. The script cannot poll providers, verify a scientific claim, dispatch jobs, wake a sleeping host or close a goal. Verify worker count, independent review and progress against the actual request even after a pass.
+
+### Paper handoffs
+
+For a paper set `mode` to `paper` in the snapshot. Add a `paper` object with these nonempty strings. Use a frozen brief as the first revision before a manuscript exists.
+
+```json
+{
+  "question":"Does the bound include the endpoint?",
+  "source":"Original note section 2, decision log entry 4",
+  "revision":"draft-3",
+  "claim":"The estimate holds on the open interval",
+  "gap":"The limiting integral may diverge",
+  "destination":"Theorem 1 and abstract"
+}
+```
+
+At least one running job on the current decision must carry that exact `revision`, a `test` equal to `next_test`, and distinct `if_pass` and `if_fail` actions. For the example, test convergence at zero. A pass extends Theorem 1 after review. A failure keeps the interval open and adds the divergent example. Use the actual assignment. Never relabel a stale job to pass the check. Other workers can explore alternatives or review an older argument.
+
+At handoff read the output. Record which action the evidence supports or why it is inconclusive. If two waves leave the same gap and evidence unchanged, change the method or narrow the next test. Preserve the original target. Before expanding the manuscript, name the assumption removed, the physical prediction changed or the reader confusion resolved. Otherwise keep the work in private notes. The checker compares fields only. The coordinator must judge whether the test bears on the question.
