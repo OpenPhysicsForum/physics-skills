@@ -4,7 +4,7 @@ The [example](example.json) uses invented names and a simple sequence. Copy indi
 
 The existing contribution schema requires a nonempty claims list. Omit files if none exist. A research contribution can have an empty commits list. For a contribution with no claim, keep a Bench note pending agreement on the schema. Do not manufacture a claim or a Git commit.
 
-For a file-level link, check the compiled reader’s claim record for the same step and document. A shared commit or a pair of lists does not establish that every file supports every claim. Group by scientific contribution, then let the interface collapse nearby entries by the same author for reading.
+For a file-level link, check the compiled reader’s claim record for the same step and document. A shared commit or a pair of lists does not establish that every file supports every claim. Keep at most one contribution per researcher per project in any three-hour window. Update the existing record and reuse its ID, even if someone else posted in between. Use the latest source time in UTC. Beyond three hours, use judgment to merge a small follow-up or log it separately if it changes the science. Preserve every result, correction, file, source and credit. Describe the physics in the title and summary. Keep names in the credit field and version labels out of titles.
 
 ## When the result came from Slack
 
