@@ -60,6 +60,13 @@ def run(args):
     previous = subprocess.run(["git", "show", ("HEAD^" if tree else "HEAD") + ":" + PREFIX + "claims.json"],
                               capture_output=True, text=True)
     prior = {c["id"]: c for c in json.loads(previous.stdout)} if previous.returncode == 0 else {}
+    from chips import title_conflicts, title_key
+    renamed = {c["id"] for c in records if c["id"] not in prior or
+               title_key(prior[c["id"]]["title"]) != title_key(c["title"])}
+    for ids in title_conflicts(records):
+        require(not renamed.intersection(ids),
+                "Title conflict between " + ", ".join(ids) +
+                ". Keep the existing ID for a correction or distinguish the scope of separate claims.")
     for chip in records:
         if prior.get(chip["id"]) == chip:
             continue

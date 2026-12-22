@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import unicodedata
 from pathlib import Path
 
 
@@ -13,6 +14,17 @@ def git(*args):
 
 def text(s):
     return " ".join(s.split())
+
+
+def title_key(title):
+    return unicodedata.normalize("NFC", text(title)).casefold()
+
+
+def title_conflicts(records):
+    groups = {}
+    for chip in records:
+        groups.setdefault(title_key(chip["title"]), []).append(chip["id"])
+    return [ids for ids in groups.values() if len(ids) > 1]
 
 
 def candidates(before, after, path, claims):
@@ -38,7 +50,7 @@ def candidates(before, after, path, claims):
     for action, old, new in pairs:
         rows = [r for r in (old, new) if r]
         exact = [c["id"] for c in claims if any(text(c["claim"]) == text(r["claim"]) for r in rows)]
-        titles = [c["id"] for c in claims if any(text(c["title"]) == text(r["title"]) for r in rows)]
+        titles = [c["id"] for c in claims if any(title_key(c["title"]) == title_key(r["title"]) for r in rows)]
         yield dict(file=path, proposal=action, before=old, after=new,
                    statementMatches=exact, titleOnly=[i for i in titles if i not in exact])
 
@@ -98,4 +110,14 @@ def review(claims):
                     report["manualReview"].append([path, "no statements recovered on one side"])
             except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
                 report["manualReview"].append([path, type(error).__name__ + " during extraction"])
+    report["titleConflicts"] = title_conflicts(claims)
+    groups = {}
+    for i, item in enumerate(report["proposals"]):
+        if item["after"]:
+            for field in ("title", "claim"):
+                value = item["after"][field]
+                key = title_key(value) if field == "title" else text(value)
+                groups.setdefault((field, key), []).append(i)
+    report["compareTogether"] = [dict(match=field, proposals=indices)
+                                 for (field, _), indices in groups.items() if len(indices) > 1]
     return report

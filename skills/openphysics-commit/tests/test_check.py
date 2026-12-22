@@ -90,3 +90,18 @@ class CommitTest(unittest.TestCase):
         self.assertEqual(chip["titleOnly"],["gap"])
         self.assertIn("n + 1",chip["after"]["claim"])
         self.assertEqual(before,self.call("git","status","--porcelain"))
+
+    def test_titles_and_correction(self):
+        chip = dict(id="gap",title="Area bound",claim="Is the area nonincreasing?",status="open",credit=["a"])
+        self.write("claims", [chip])
+        self.call("git","commit","-m","Initial record")
+        chip["claim"] = "Is the area nondecreasing?"
+        self.write("claims", [chip])
+        self.check("check","one")
+        other = dict(chip,id="second",title="  AREA   bound ",claim="Does it hold at caustics?")
+        self.write("claims", [chip,other])
+        self.write("contributions", [dict(self.row,claims=["gap","second"])])
+        self.check("check","one",ok=False)
+        other["title"] = "Area bound at caustics"
+        self.write("claims", [chip,other])
+        self.check("check","one")
