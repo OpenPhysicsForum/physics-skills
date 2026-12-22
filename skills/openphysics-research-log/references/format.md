@@ -8,7 +8,7 @@ For a file-level link, check the compiled reader’s claim record for the same s
 
 ## When the result came from Slack
 
-When logging a substantive Slack result, derivation, counterexample or correction, save a self-contained, approved physics note in the same commit as the log entry. Store it in `.openphysics/research/sources/<message timestamp digits>.md`. Include the original credit, UTC source time, evidence and open questions. Keep private discussion and unapproved attachments out. Record the source path in `files` and the authorized permalinks in `sources`.
+When logging a substantive Slack result, derivation, counterexample or correction, save a self-contained, approved physics note in the same commit as the log entry. Append it to `.openphysics/research/slack.md` under a heading with its UTC timestamp. Check the permalink first to avoid duplicates. Include the original credit, UTC source time, evidence and open questions. Keep private discussion and unapproved attachments out. Record the source path in `files` and the authorized permalinks in `sources`.
 
 Use the exact message timestamp in `at`. If several messages develop one result, retain their individual permalinks and dates and use the last contributing message for `at`. Ignore the time of import and unrelated replies. Keep individual results, challenges and corrections explicit in the notes. Link every relevant note to the contribution under the three-hour rule. Keep the Slack flag when the note is saved as Markdown.
 
