@@ -5,3 +5,11 @@ The [example](example.json) uses invented names and a simple sequence. Copy indi
 The existing contribution schema requires a nonempty claims list. Omit files if none exist. A research contribution can have an empty commits list. For a contribution with no claim, keep a Bench note pending agreement on the schema. Do not manufacture a claim or a Git commit.
 
 For a file-level link, check the compiled reader’s claim record for the same step and document. A shared commit or a pair of lists does not establish that every file supports every claim. Group by scientific contribution, then let the interface collapse nearby entries by the same author for reading.
+
+## When the result came from Slack
+
+When a researcher asks to record a Slack result in the repository, write a self-contained, approved account of the result in `.openphysics/research/sources/<message timestamp digits>.md`. Include the original credit, UTC source time, evidence and open questions. Keep private discussion and unapproved attachments out. Record the source path in `files` and the authorized permalinks in `sources`.
+
+Use the exact message timestamp in `at`. If several messages develop one result, retain their individual permalinks and dates and use the last contributing message for `at`. Ignore the time of import and unrelated replies. Preserve separately credited results, challenges and corrections as distinct records even if the reader collapses them together.
+
+Write the source file, contribution, new author mappings and any claim changes in the same Git change. Add a `Contribution-ID` trailer per result. Do not put a commit's own hash in its contents. Verify that all expected IDs and paths are present in the committed tree, that the counts match the per-path diff and that source timestamps survived the import. If the repository write fails or is pending, describe the entry as a draft.
