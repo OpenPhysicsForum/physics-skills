@@ -16,6 +16,8 @@ skills/<name>/
 
 ## Skill catalog
 
+- [`openphysics-research-log`](skills/openphysics-research-log/SKILL.md) — trace claim dependencies and credit, inspect supporting files and prepare a Theory Bench update.
+
 - [`scientific-work-explainer`](skills/scientific-work-explainer/SKILL.md) — turn a scientific paper into a layered explanation and an expandable HTML reader.
 
 - [`find-a-counterexample`](skills/find-a-counterexample/SKILL.md) — look for cases that violate a claim.

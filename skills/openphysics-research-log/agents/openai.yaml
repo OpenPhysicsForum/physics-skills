@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenPhysics Research Log"
+  short_description: "Trace claims, credit and evidence or draft a Bench update"
+  default_prompt: "Use $openphysics-research-log to trace this result to its claims and source files and draft a reviewable update."

@@ -1,0 +1,99 @@
+{
+  "authors": {
+    "local:ada": "Ada",
+    "local:lin": "Lin"
+  },
+  "before": {
+    "claims": [
+      {
+        "id": "positive",
+        "title": "Positive terms",
+        "claim": "For n ≥ 1, a(n) = 1/n is positive.",
+        "status": "proposed",
+        "inputs": [],
+        "credit": [
+          "local:ada"
+        ]
+      },
+      {
+        "id": "growth",
+        "title": "Monotonicity",
+        "claim": "The sequence a(n) = 1/n increases strictly for n ≥ 1.",
+        "status": "proposed",
+        "inputs": [],
+        "credit": [
+          "local:ada"
+        ]
+      }
+    ],
+    "contributions": [
+      {
+        "id": "sequence",
+        "authors": [
+          "local:ada"
+        ],
+        "title": "Sign and growth of reciprocal terms",
+        "summary": "Proposed positivity and strict increase for the reciprocal sequence.",
+        "claims": [
+          "positive",
+          "growth"
+        ],
+        "at": "2026-12-20T16:00:00Z",
+        "commits": []
+      }
+    ]
+  },
+  "after": {
+    "claims": [
+      {
+        "id": "positive",
+        "title": "Positive terms",
+        "claim": "For n ≥ 1, a(n) = 1/n is positive.",
+        "status": "proposed",
+        "inputs": [],
+        "credit": [
+          "local:ada"
+        ]
+      },
+      {
+        "id": "growth",
+        "title": "Monotonicity",
+        "claim": "The sequence a(n) = 1/n increases strictly for n ≥ 1.",
+        "status": "refuted",
+        "inputs": [],
+        "credit": [
+          "local:ada"
+        ]
+      }
+    ],
+    "contributions": [
+      {
+        "id": "sequence",
+        "authors": [
+          "local:ada"
+        ],
+        "title": "Sign and growth of reciprocal terms",
+        "summary": "Proposed positivity and strict increase for the reciprocal sequence.",
+        "claims": [
+          "positive",
+          "growth"
+        ],
+        "at": "2026-12-20T16:00:00Z",
+        "commits": []
+      },
+      {
+        "id": "test-growth",
+        "authors": [
+          "local:lin"
+        ],
+        "title": "The second term disproves strict increase",
+        "summary": "At n = 2 the value is 1/2, below the first value of 1. This contradicts strict increase. The sign was not reviewed.",
+        "claims": [
+          "growth"
+        ],
+        "at": "2026-12-20T16:08:00Z",
+        "commits": []
+      }
+    ]
+  }
+}
