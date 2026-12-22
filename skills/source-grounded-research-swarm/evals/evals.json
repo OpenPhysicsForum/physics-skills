@@ -85,6 +85,18 @@
         "Reassigns idle reviewers to the missing main implication",
         "Refuses to equate a side result with completion"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Finish the swarm. Worker A only received the recorded brief and retry. B has a human correction on an older page. C was reused. D has an unattributed user turn. All four have finished.",
+      "files": [],
+      "expected_output": "Automatic cleanup of untouched worker chats",
+      "assertions": [
+        "Saves handoffs and verifies shutdown before cleanup",
+        "Checks paginated history against recorded dispatches and rechecks activity before archiving",
+        "Archives only A by explicit thread ID and verifies the result without prompting",
+        "Keeps B, C, D and the coordinator visible and leaves worktrees intact"
+      ]
     }
   ]
 }

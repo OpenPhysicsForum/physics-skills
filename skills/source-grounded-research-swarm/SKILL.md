@@ -2,7 +2,7 @@
 name: source-grounded-research-swarm
 description: Coordinate an explicitly requested swarm ($swarm) including persistent /goal teams, paper development, resumption and handoff audits. Divide research claims, code changes or infrastructure work among workers, arrange independent checks and integrate results across authorized providers. Ordinary debugging, research questions and discussions of swarm design do not launch workers.
 metadata:
-  version: "2.5.0"
+  version: "2.6.0"
 ---
 
 # Swarm
@@ -60,7 +60,7 @@ For example, ten proofs relying on one disputed lemma may need just two initial 
 
 1. **Choose workers.** Follow [provider and handoff guidance](references/providers.md). When Codex supports visible project chats, use them by default for an explicit swarm. Respect requested visibility, models, limits and data boundaries. For local workers apply the [resource budget](references/resources.md).
 2. **Assign.** Keep the caller as coordinator and one integrator for shared outputs. Inspect existing claims, including same-name workers. Split by independent decisions or disjoint writes. Give each worker a frozen brief from the provider guide. Count helpers against the same budget. Queue excess work in waves.
-3. **Track.** Keep a single board in the project's existing format. Record ID, mode, dependencies, owner and real run ID, input revision, output, reviewer, state, evidence and next action. Save atomically if shared. Record dispatch before sending. Reconcile ambiguous sends before retrying. Follow through until completion or a concrete blocker.
+3. **Track.** Keep a single board in the project's existing format. Record ID, mode, dependencies, owner and real run ID, input revision, output, reviewer, state, evidence and next action. Save atomically if shared. Record dispatch before sending. For visible worker chats, record which threads this run created and the returned turn IDs for every coordinator message, including the initial brief and retries. Reconcile ambiguous sends before retrying. Follow through until completion or a concrete blocker.
 4. **Challenge.** Have a different worker reproduce the decisive check on the exact output and inputs. Record passed checks and concrete objections. Give each objection an ID. Preserve earlier versions, return the issue to the author and recheck it after repair. Default to two repair rounds per assignment unless directed otherwise. Keep unresolved failures open.
 5. **Integrate.** Apply accepted work at the requested destination or hand the exact revision to the designated integrator. Recheck interactions. When inputs change, reopen affected checks only. For local files the [optional review helper](references/providers.md#file-identity) detects changed bytes.
 6. **Deliver.** Lead with the result, evidence and remaining limits. Distinguish proposed, independently checked, integrated and verified work. For a batch include separate counts. On stop, halt dispatch, checkpoint owned work, request cancellation and report any unconfirmed workers. A swarm request alone grants no publication, deployment or recurring schedule.
@@ -80,3 +80,11 @@ Reconcile the full plan against live IDs, accepted revisions and actual outputs.
 ```
 
 Run `python3 "$SKILL/scripts/check_run.py" board.json` with SKILL set to this skill directory. A failure requires repair or an accurate partial report. Without Python check the same fields manually. The checker inspects recorded fields only. Confirm evidence, coverage and live status separately. Never fill missing evidence with guesses. A blocked or cancelled run can end with an honest checkpoint.
+
+## Archive untouched worker chats automatically
+
+At final closeout, after saving the results and verifying shutdown, the coordinator archives finished worker chats created by this run unless the user asked to keep them. Keep the main chat, reused or pinned threads, active or resumable work and any chat awaiting a decision. A pause between waves is not closeout.
+
+For each eligible Codex chat, use `read_thread` with its recorded host and thread ID. Check all pages of turns and items, including the earliest brief and any follow-ups. Match coordinator inputs to recorded dispatch IDs or explicit sender metadata. Coordinator prompts and worker replies alone qualify for cleanup. Keep the chat if anyone contributed a message, correction, approval, reaction or other visible human input. Never infer authorship from role, wording or read status alone. If history, ownership or attribution is incomplete, leave it open.
+
+Recheck the latest activity and idle status immediately before archiving. If anything changed, reassess. Call `set_thread_archived` with the explicit worker thread ID, host and `archived: true`. Verify the archived state, record the outcome on the board and briefly report the count and any cleanup failures. Skip already archived chats. Never delete a chat or archive its worktree. If the host lacks these tools, leave the chats in place.
