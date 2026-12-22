@@ -67,3 +67,26 @@ class CommitTest(unittest.TestCase):
         self.assertEqual(msg.read_text(), "Subject\n")
         self.call("sh", scripts/"prompt.sh", msg)
         self.assertIn("Contribution-ID:", msg.read_text())
+
+    @unittest.skipUnless(__import__("os").environ.get("RESEARCH_CIRCUIT"), "set RESEARCH_CIRCUIT for live extraction")
+    def test_circuit(self):
+        source = self.root / "Area.lean"
+        source.write_text("theorem area_bound (n : Nat) : n = n := by rfl\n")
+        self.write("claims", [dict(id="gap",title="area_bound",claim="Original statement")])
+        self.call("git","add","Area.lean")
+        self.call("git","commit","-m","Baseline")
+        source.write_text("theorem area_bound (n : Nat) : n + 1 = n + 1 := by rfl\n")
+        self.call("git","add","Area.lean")
+        source.write_text("unstaged draft")
+        (self.root/"scratch").mkdir()
+        (self.root/"scratch/x.md").write_text("draft")
+        self.call("git","add","scratch")
+        before = self.call("git","status","--porcelain")
+        data = json.loads(self.check("suggest","a","2026-12-15T11:00:00Z"))["chipReview"]
+        self.assertEqual(data["manualReview"],[])
+        self.assertEqual(len(data["proposals"]),1)
+        chip=data["proposals"][0]
+        self.assertEqual(chip["proposal"],"possible revision")
+        self.assertEqual(chip["titleOnly"],["gap"])
+        self.assertIn("n + 1",chip["after"]["claim"])
+        self.assertEqual(before,self.call("git","status","--porcelain"))

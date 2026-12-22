@@ -45,7 +45,9 @@ def run(args):
         if len(close) > 1 or any(len(r["authors"]) > 1 for r in close):
             action = "review grouping"
         changes = git("diff", "--cached", "--name-status", "--find-renames=100%")
-        print(json.dumps(dict(action=action, nearby=close, prior=prior, staged=changes.splitlines()), indent=2))
+        from chips import review
+        print(json.dumps(dict(action=action, nearby=close, prior=prior, staged=changes.splitlines(),
+                              chipReview=review(read("claims"))), indent=2))
         return
     key = args.id
     require(key in entries, "No matching contribution")
