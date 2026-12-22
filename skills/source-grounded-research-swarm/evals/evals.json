@@ -73,6 +73,18 @@
         "Reopens affected checks",
         "Retains unrelated approvals"
       ]
+    },
+    {
+      "id": 8,
+      "prompt": "/goal $source-grounded-research-swarm research ultra. Keep a team on the original paper until 09:00 Eastern tomorrow. The last wave finished a side result and the external review timed out.",
+      "files": [],
+      "expected_output": "Persistent research",
+      "assertions": [
+        "Binds the matching host goal once and preserves the absolute deadline",
+        "Rechecks the uncertain job before replacement",
+        "Reassigns idle reviewers to the missing main implication",
+        "Refuses to equate a side result with completion"
+      ]
     }
   ]
 }

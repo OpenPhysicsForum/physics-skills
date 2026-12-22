@@ -21,7 +21,7 @@ skills/<name>/
 - [`find-a-counterexample`](skills/find-a-counterexample/SKILL.md) — look for cases that violate a claim.
 - [`jhep-writeup`](skills/jhep-writeup/SKILL.md) — draft a JHEP paper from your notes.
 - [`skill-creator`](skills/skill-creator/SKILL.md) — write a reusable skill for a specific workflow.
-- [`source-grounded-research-swarm`](skills/source-grounded-research-swarm/SKILL.md) — coordinate research and engineering teams, review evidence and integrate results.
+- [`source-grounded-research-swarm`](skills/source-grounded-research-swarm/SKILL.md) — coordinate one-shot or persistent research and engineering teams, test the central claim of a paper and integrate reviewed work.
 - [`writing-editor`](skills/writing-editor/SKILL.md) — draft from notes or revise prose for clarity, argument and voice.
 
 ## Contribute

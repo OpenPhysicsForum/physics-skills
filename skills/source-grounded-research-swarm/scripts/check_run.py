@@ -11,7 +11,13 @@ def gaps(board):
     for key in ("integration", "verification"):
         if not strval(board.get(key)):
             errors.append("missing " + key + " evidence")
-    for group in ("tasks", "workers"):
+    people = set()
+    if "coordinator" in board:
+        if not strval(board["coordinator"]):
+            errors.append("invalid coordinator")
+        else:
+            people.add(board["coordinator"].strip())
+    for group in ("workers", "tasks"):
         rows = board.get(group)
         if not isinstance(rows, list) or not rows:
             errors.append("missing " + group)
@@ -30,15 +36,29 @@ def gaps(board):
             if not strval(row.get("evidence")):
                 errors.append(label + " missing evidence")
             if group == "workers":
+                if strval(uid):
+                    people.add(uid.strip())
                 if row.get("state") not in ("stopped", "finished"):
                     errors.append(label + " shutdown unconfirmed")
             else:
+                if row.get("state") == "superseded":
+                    if row.get("required") is not False or not strval(row.get("reason")):
+                        errors.append(label + " cannot retire required or unexplained work")
+                    continue
+                if "coordinator" in board:
+                    for role in ("author", "reviewer"):
+                        if strval(row.get(role)) and row[role].strip() not in people:
+                            errors.append(label + " unknown " + role)
                 if row.get("state") != "accepted":
                     errors.append(label + " incomplete")
                 if not all(strval(row.get(k)) for k in ("author","reviewer","revision")) or row["author"].strip() == row["reviewer"].strip():
                     errors.append(label + " needs revision and independent review")
                 if row.get("open_objections") != []:
                     errors.append(label + " objections unresolved or missing")
+    tasks = board.get("tasks")
+    if isinstance(tasks, list) and not any(isinstance(t, dict) and
+            t.get("state") == "accepted" and t.get("required") is not False for t in tasks):
+        errors.append("no accepted required task")
     return errors
 
 def strval(value):

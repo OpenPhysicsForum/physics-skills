@@ -28,3 +28,15 @@ For definitions-only Lean work, additionally read
 
 
 For a derivation, choose a check that would distinguish the proposed answer from a plausible error. For example, if exchanging a derivative and an integral, have one worker state a sufficient domination bound and another probe the endpoint where it might fail. If the bound holds only away from zero, restrict the conclusion and flag the unresolved endpoint when requested.
+
+## Developing a paper
+
+Start from the original note, the user's latest direction and the collaboration's decisions. Keep a short private record on the board with source locations and the current manuscript revision. Preserve the original separately. Distinguish project contributions, prior literature, proposed extensions and verified results. Never infer authorship from a commit, citation or generated summary.
+
+Write the question in a reader's language. State what the best prior result establishes, what would change our understanding and what evidence would rule out the proposed answer. Record the strongest claim currently justified and the first missing implication between that claim and the requested result. Map it to an argument, figure or experiment in the paper.
+
+Give each assignment a decision it can change. Ask what finding would change the abstract, the main result, its assumptions or the reader's ability to check it. Park work without an answer. A larger computation needs a discriminating prediction, an error target or a failure mechanism. Stop at that test. Pursue ambitious implications in parallel when requested or useful, then check novelty against primary sources and bring back only what strengthens the central paper.
+
+At handoff compare the evidence with the original claim. If an implication fails, preserve the failing case, identify the weakest repair and test it independently. A conditional result, a toy model and a formal proof under supplied hypotheses each need a separate argument connecting them to the physical question. Record what remains open. Do not silently downgrade the target.
+
+Have one reader reconstruct the decisive step from the manuscript alone and another check its assumptions against the sources when capacity permits. Revise around the physical mechanism, a worked example and the exact limit of the result. Read the title, abstract and conclusion together against the strongest reviewed claim. Check references and attribution, rerun decisive calculations, inspect the rendered paper, and verify the shared revision where authorized. A clean build alone says nothing about validity. Report what changed in the answer and why it matters.

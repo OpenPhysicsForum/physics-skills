@@ -1,8 +1,8 @@
 ---
 name: source-grounded-research-swarm
-description: Coordinate an explicitly requested swarm ($swarm) or resume or audit its handoff. Divide research claims, code changes or infrastructure work among workers, arrange independent checks and integrate results across authorized providers. Ordinary debugging, research questions and discussions of swarm design do not launch workers.
+description: Coordinate an explicitly requested swarm ($swarm) including persistent /goal teams, paper development, resumption and handoff audits. Divide research claims, code changes or infrastructure work among workers, arrange independent checks and integrate results across authorized providers. Ordinary debugging, research questions and discussions of swarm design do not launch workers.
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
 ---
 
 # Swarm
@@ -16,6 +16,12 @@ For every execution request create or refresh a plan using the host's plan tool 
 For an explicit goal request such as `$swarm goal research ultra`, inspect the current goal. Reuse a matching active goal. If none exists and the host permits it, create one with the deliverable and acceptance tests, verify the returned state and record its ID. Never replace an unrelated goal, override a pause or assign an unrequested token budget. Without goal support disclose the limitation and use the plan for the attended run. Only complete a matching goal after the final check below. Follow host rules for blocked goals.
 
 Read relevant installed skills when their scope matches an assignment. For prose deliverables use writing-editor when available, with the author's requested style guidance. Otherwise edit directly for clarity, voice and accurate claims. Give the editor reviewed material and have a reviewer compare the final wording against it. Keep private style samples local unless authorized.
+
+## Persistent teams
+
+For `/goal $source-grounded-research-swarm …`, `$swarm goal …`, or an explicit request to keep a swarm working across turns, use [persistent coordination](references/persistence.md). Apply it on every continuation of that run, including after compaction. An unrelated active goal or a question about the skill does not request a team. Preserve ordinary one-shot swarms.
+
+For paper goals read [research](references/research.md) before dispatch. Carry the original question, primary sources, strongest defensible result and current obstacle into every wave. Keep independent investigation and review moving while the coordinator writes.
 
 ## Choose by what could go wrong
 

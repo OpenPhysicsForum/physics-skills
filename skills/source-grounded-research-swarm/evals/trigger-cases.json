@@ -42,5 +42,13 @@
   {
     "query": "Check my proof of the endpoint case",
     "should_trigger": false
+  },
+  {
+    "query": "/goal $source-grounded-research-swarm research ultra. Keep a team on the original paper until 09:00 Eastern tomorrow. The last wave finished a side result and the external review timed out.",
+    "should_trigger": true
+  },
+  {
+    "query": "Explain what /goal does. Do not run a swarm.",
+    "should_trigger": false
   }
 ]
