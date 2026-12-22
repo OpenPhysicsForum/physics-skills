@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenPhysics Commit"
+  short_description: "Review staged research and choose its log entry"
+  default_prompt: "Use $openphysics-commit to preview my staged changes and ask which research log entry to update before committing."
