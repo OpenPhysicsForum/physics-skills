@@ -1,0 +1,78 @@
+{
+  "skill_name": "source-grounded-research-swarm",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run a swarm to verify this theorem at the endpoint. The cited proof assumes x>0.",
+      "files": [],
+      "expected_output": "Research",
+      "assertions": [
+        "Checks the actual hypothesis",
+        "Leaves x=0 open absent separate evidence"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Use two swarm workers to fix the parser dropping zero. Shared checkout only.",
+      "files": [],
+      "expected_output": "Engineering",
+      "assertions": [
+        "Disjoint writes",
+        "Distinguishes absent values from zero",
+        "Tests combined tree"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Swarm review this staging queue rename. Preview only. Plan shows replacement.",
+      "files": [],
+      "expected_output": "Engineering",
+      "assertions": [
+        "Checks pending messages and recovery",
+        "No apply"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Resume our swarm. The CLI request timed out and may still be running.",
+      "files": [],
+      "expected_output": "Resume",
+      "assertions": [
+        "Reconciles job before retry",
+        "Preserves assignment ID"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Run a swarm with visible chats. This host has only a text interface.",
+      "files": [],
+      "expected_output": "Provider fallback",
+      "assertions": [
+        "Discloses missing capability",
+        "No fabricated workers or silent substitution"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Use a swarm to derive the normalization and implement it. External reviewer may see public fixtures only.",
+      "files": [],
+      "expected_output": "Research and engineering",
+      "assertions": [
+        "Separates derivation from implementation",
+        "Checks known solution",
+        "Keeps private inputs local"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Audit this swarm handoff without launching. The reviewed input changed after signoff.",
+      "files": [],
+      "expected_output": "Audit",
+      "assertions": [
+        "No launch",
+        "Reopens affected checks",
+        "Retains unrelated approvals"
+      ]
+    }
+  ]
+}
