@@ -1,0 +1,4 @@
+interface:
+  display_name: "File replacements"
+  short_description: "Review arXiv revisions and independent scratch dates"
+  default_prompt: "Use $file-replacements to check this project's file history and propose any missing revision links."
