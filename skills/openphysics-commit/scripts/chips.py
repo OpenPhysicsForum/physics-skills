@@ -89,7 +89,7 @@ def review(claims):
             if status.startswith("R"):
                 report["skippedMoves"].append([path, next(fields)])
                 continue
-            if path.startswith(("scratch/", "_scratch/", "external/", "maintenance/", ".agents/")):
+            if path.startswith(("scratch/", "_scratch/", "external/", "maintenance/", "agents/", ".agents/")):
                 continue
             if path.startswith(".openphysics/") and path != ".openphysics/research/slack.md":
                 continue

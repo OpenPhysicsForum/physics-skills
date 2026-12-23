@@ -30,7 +30,7 @@ For an authorized local update with write tools enabled, call `draft_contributio
 
 ## Titles and descriptions
 
-Write the title and description for a physicist scanning the log. Name the object and the result or open question in a short, distinctive title. In one or two sentences state what changed and the condition, evidence or unresolved step that matters. Keep signs, numbers, scope and uncertainty exact. Distinguish a check, proposal or reference from a proof. Keep researcher names, chip codes, version tags, links and commit boilerplate out of both fields. Use summary for the log description and claim for a self-contained chip statement. Never invent a result to fill a field.
+For a contribution, give the physics result or question a short distinctive title. In summary, describe the change and its limits in one or two sentences. For a claim card, name the physical object and the result or question in title. In claim, state one self-contained proposition with its hypotheses, regime, quantifiers, units and signs. Phrase an open problem as a direct question. Distinguish conjectures, conditional results, numerical checks and proofs. Preserve exact Lean evidence. Keep names of contributors, conversations, chronology, versions, files, links and IDs in attribution and source metadata only. Retain established terms such as Yang–Mills and Wilson loops. Replace “The reviewer asks about the sign” with the actual question, for example “Does the area difference remain nonnegative for noncyclic contractions?” Read the card without its byline. Never infer a stronger result or invent missing physics.
 
 ### Claims originating in Slack
 
