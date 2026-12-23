@@ -105,3 +105,11 @@ class CommitTest(unittest.TestCase):
         other["title"] = "Area bound at caustics"
         self.write("claims", [chip,other])
         self.check("check","one")
+
+    def test_raw_or_repeated_statement(self):
+        base=dict(id="gap",title="Area bound",claim="Does focusing give the bound?",status="open",credit=["a"])
+        self.write("contributions", [dict(self.row,claims=["gap","second"])])
+        for title, body in [("New label", base["claim"]),("area_bound","Is the area bounded?"),
+                            ("Bound","theorem bound (n : Nat) : n = n := by rfl")]:
+            self.write("claims",[base,dict(base,id="second",title=title,claim=body)])
+            self.check("check","one",ok=False)

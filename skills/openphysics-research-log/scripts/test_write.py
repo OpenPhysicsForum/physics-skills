@@ -31,6 +31,8 @@ async def test(root):
         data=dict(contribution=row,chips=[chip],new_authors={"a":"Ada"})
         await tool("draft_contribution",True,**dict(data,contribution=dict(row,flags=[])))
         draft=await tool("draft_contribution",**data)
+        await tool("draft_contribution",True,**dict(data,chips=[dict(chip,claim="theorem foo : True := by trivial")]))
+        await tool("draft_contribution",True,**dict(data,contribution=dict(row,claims=["q","r"]),chips=[chip,dict(chip,id="r",title="Different title")]))
         assert not git("status","--porcelain")
         await tool("apply_contribution",True,draft_id=draft["draft_id"],approved=False)
         (d/"slack.md").write_text("# New content")

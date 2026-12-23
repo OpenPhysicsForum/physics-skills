@@ -120,6 +120,7 @@ def attach(server, root, reload_records):
                 require(abs(when - moment(entry["at"])) >= timedelta(hours=3), "Review nearby log " + other)
             require(not added.intersection(entry.get("commits", [])), "Commit belongs to " + other)
         logs[key] = r
+        from claim_quality import check_card
         edits = chips or []
         require(len({c['id'] for c in edits}) == len(edits), "Duplicate chip edit")
         for c in edits:
@@ -130,6 +131,7 @@ def attach(server, root, reload_records):
             claims[cid] = c
         require(set(r["claims"]) <= claims.keys(), "Unknown claim")
         for c in edits:
+            check_card(c, claims.values())
             norm = lambda t: " ".join(t.split()).casefold()
             require(sum(norm(c["title"]) == norm(x["title"]) for x in claims.values()) == 1, "Resolve duplicate chip title")
             require(set(c.get("inputs", [])) <= claims.keys(), "Unknown chip input")

@@ -60,6 +60,7 @@ def run(args):
     previous = subprocess.run(["git", "show", ("HEAD^" if tree else "HEAD") + ":" + PREFIX + "claims.json"],
                               capture_output=True, text=True)
     prior = {c["id"]: c for c in json.loads(previous.stdout)} if previous.returncode == 0 else {}
+    from claim_quality import check_card
     from chips import title_conflicts, title_key
     renamed = {c["id"] for c in records if c["id"] not in prior or
                title_key(prior[c["id"]]["title"]) != title_key(c["title"])}
@@ -70,6 +71,7 @@ def run(args):
     for chip in records:
         if prior.get(chip["id"]) == chip:
             continue
+        check_card(chip, records)
         require(chip["id"] in row["claims"], "Link the changed chip " + chip["id"])
         require(chip["title"].strip() and chip["claim"].strip(), "Missing chip statement")
         require(chip["status"] in {"open","proposed","conditional","reported","checked","proved","disputed","refuted"}, "Unknown status")
