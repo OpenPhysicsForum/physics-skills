@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "claim",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "claim": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "proposed",
+        "conditional",
+        "reported",
+        "checked",
+        "proved",
+        "disputed",
+        "refuted"
+      ]
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "credit": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "claim",
+    "status",
+    "credit"
+  ],
+  "additionalProperties": false
+}

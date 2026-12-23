@@ -36,3 +36,7 @@ Show the contributor the reviewed changes with the log preview. Propose stable I
 ## Optional Git editor prompt
 
 The skill runs in the agent. For a reminder during manual interactive commits, a contributor can opt in by calling [scripts/prompt.sh](scripts/prompt.sh) from their local prepare-commit-msg hook with its original arguments. Preserve any existing hooks. The reminder only adds comments to the editor template. It never authorizes work or intercepts noninteractive commits.
+
+## Titles and descriptions
+
+Write the title and description for a physicist scanning the log. Name the object and the result or open question in a short, distinctive title. In one or two sentences state what changed and the condition, evidence or unresolved step that matters. Keep signs, numbers, scope and uncertainty exact. Distinguish a check, proposal or reference from a proof. Keep researcher names, chip codes, version tags, links and commit boilerplate out of both fields. Use summary for the log description and claim for a self-contained chip statement. Never invent a result to fill a field.

@@ -1,0 +1,191 @@
+"""Local proposals with exact-diff review, optimistic concurrency and fixed paths."""
+import difflib
+import hashlib
+import json
+import os
+import re
+import subprocess
+import tempfile
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+from jsonschema import Draft202012Validator
+from mcp.types import ToolAnnotations
+
+FILES = ("authors.json", "claims.json", "contributions.json", "slack.md")
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def validate(kind, record):
+    schema = json.loads((Path(__file__).parent / "schemas" / (kind + ".schema.json")).read_text())
+    Draft202012Validator(schema).validate(record)
+
+
+def moment(stamp):
+    dt = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    require(dt.tzinfo is not None and "T" in stamp, "Use an ISO timestamp with time zone")
+    return dt
+
+
+def history(root):
+    args = ["git", "-C", str(root), "--no-pager", "log", "--all", "HEAD", "--no-show-signature",
+            "--format=%H%x09%(trailers:key=Contribution-ID,valueonly,separator=%x2C)"]
+    if subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", "--quiet", "HEAD"],capture_output=True).returncode:
+        require(subprocess.run(["git", "-C", str(root), "rev-parse", "--git-dir"],capture_output=True).returncode == 0, "Expected a Git checkout")
+        return {}
+    data = subprocess.check_output(args, text=True, timeout=30)
+    result = {}
+    for line in data.splitlines():
+        sha, _, ids = line.partition("\t")
+        result[sha] = set(filter(None, ids.split(",")))
+    return result
+
+
+def snapshot(folder):
+    require(not folder.is_symlink() and not folder.parent.is_symlink(), "Unsafe log directory")
+    result = {}
+    for name in FILES:
+        path = folder / name
+        require(not path.is_symlink() and path.is_file(), "Expected regular file " + name)
+        result[name] = path.read_bytes()
+    return result
+
+
+def replace(path, data):
+    fd, name = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            os.fchmod(f.fileno(), path.stat().st_mode & 0o777)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
+def attach(server, root, reload_records):
+    folder = root / ".openphysics/research"
+    drafts = {}
+    ro = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
+
+    @server.tool(annotations=ro)
+    def contribution_commits(contribution_id: str) -> dict[str, Any]:
+        """List commits resolved from history and explicit IDs. Report historic split links."""
+        _, logs, _ = reload_records()
+        require(contribution_id in logs, "Unknown contribution")
+        by_sha = history(root)
+        for key, row in logs.items():
+            for sha in row.get("commits", []):
+                by_sha.setdefault(sha, set()).add(key)
+        return {"commits": [k for k, v in by_sha.items() if contribution_id in v],
+                "shared": {k: sorted(v) for k, v in by_sha.items() if contribution_id in v and len(v)>1}}
+
+    @server.tool(annotations=ro)
+    def draft_contribution(contribution: dict[str, Any], chips: list[dict[str, Any]] | None = None,
+                           new_authors: dict[str, str] | None = None,
+                           slack_entry: str = "") -> dict[str, Any]:
+        """Preview a full contribution and optional complete chip upserts. Supply id, authors, title,
+        summary, at, claims, flags. Optional commits and sources. No disk change. Use only approved Slack content."""
+        before = snapshot(folder)
+        claims, logs, authors = reload_records()
+        require(before == snapshot(folder), "Records changed during read")
+        for k, name in (new_authors or {}).items():
+            require(k.strip() and name.strip() and k not in authors, "Invalid or existing author")
+            authors[k] = name
+        r = contribution
+        validate("contribution", r)
+        key = r["id"]
+        require(re.fullmatch(r"[A-Za-z0-9._+-]+", key), "Use a stable ID without whitespace")
+        require(r.get("flags"), "Flags required")
+        require(len(r["authors"]) == 1 and r["authors"][0] in authors, "One known researcher required")
+        when = moment(r["at"])
+        old = logs.get(key)
+        if old:
+            require(old["authors"] == r["authors"] and moment(old["at"]) <= when, "Preserve credit and latest time")
+            for field in ("claims", "sources", "commits", "files", "flags"):
+                require(set(old.get(field, [])) <= set(r.get(field, [])), "Preserve existing " + field)
+        hashes = history(root)
+        added = set(r.get("commits", [])) - set((old or {}).get("commits", []))
+        for sha in added:
+            require(sha in hashes and not hashes[sha] - {key}, "Unknown or already linked commit " + sha)
+        for other, entry in logs.items():
+            if other == key:
+                continue
+            if r["authors"][0] in entry["authors"]:
+                require(abs(when - moment(entry["at"])) >= timedelta(hours=3), "Review nearby log " + other)
+            require(not added.intersection(entry.get("commits", [])), "Commit belongs to " + other)
+        logs[key] = r
+        edits = chips or []
+        require(len({c['id'] for c in edits}) == len(edits), "Duplicate chip edit")
+        for c in edits:
+            validate("claim", c)
+            cid = c["id"]
+            require(cid in r["claims"] and set(c["credit"]) <= authors.keys(), "Check chip link and credit")
+            require(set(claims.get(cid, {}).get("credit", [])) <= set(c["credit"]), "Preserve chip credit")
+            claims[cid] = c
+        require(set(r["claims"]) <= claims.keys(), "Unknown claim")
+        for c in edits:
+            norm = lambda t: " ".join(t.split()).casefold()
+            require(sum(norm(c["title"]) == norm(x["title"]) for x in claims.values()) == 1, "Resolve duplicate chip title")
+            require(set(c.get("inputs", [])) <= claims.keys(), "Unknown chip input")
+            pending, seen = list(c.get("inputs", [])), set()
+            while pending:
+                item = pending.pop()
+                require(item != c["id"], "Dependency cycle")
+                if item not in seen:
+                    seen.add(item)
+                    pending.extend(claims.get(item, {}).get("inputs", []))
+        after = dict(before)
+        for file, data in [("authors.json", authors), ("claims.json",list(claims.values())),
+                           ("contributions.json",list(logs.values()))]:
+            if json.loads(before[file]) != data:
+                after[file] = (json.dumps(data, ensure_ascii=False, indent=2)+"\n").encode()
+        notes = before["slack.md"].decode()
+        if slack_entry:
+            require("Slack" in r["flags"], "Slack flag required")
+            notes = notes.rstrip()+"\n\n"+slack_entry.strip()+"\n"
+            after["slack.md"] = notes.encode()
+        if "Slack" in r["flags"]:
+            urls = [u for u in r.get("sources", []) if re.fullmatch(r"https://openphysics\.slack\.com/archives/[A-Z0-9]+/p\d{16}(?:\?.*)?", u)]
+            require(urls and all(notes.count(u) == 1 for u in urls), "Include each source permalink once in slack.md")
+            if slack_entry:
+                require(any(u in slack_entry for u in urls), "Link the Slack entry to its message")
+        diff = "".join("".join(difflib.unified_diff(before[f].decode().splitlines(True),
+            after[f].decode().splitlines(True), fromfile="a/"+f, tofile="b/"+f)) for f in FILES)
+        require(diff, "No changes")
+        require(history(root) == hashes, "Git history changed")
+        token = hashlib.sha256(os.urandom(32)).hexdigest()
+        drafts.clear()
+        drafts[token] = (before, after, hashes, key)
+        return {"draft_id": token, "diff": diff, "commit_trailer": "Contribution-ID: "+key,
+                "commit_pending": not (r.get("commits") or any(key in ids for ids in hashes.values()))}
+
+    @server.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False))
+    def apply_contribution(draft_id: str, approved: bool) -> dict[str, Any]:
+        """Apply only the latest explicitly approved diff to local files. Never stages, commits or pushes."""
+        require(approved and draft_id in drafts, "Review and approve the current draft first")
+        before, after, hashes, key = drafts.pop(draft_id)
+        written = []
+        require(snapshot(folder) == before, "Stale draft, review again")
+        lock = folder / ".log-write.lock"
+        with lock.open("x"):
+            try:
+                require(history(root) == hashes and snapshot(folder) == before, "Stale draft, review again")
+                for name in FILES:
+                    if before[name] != after[name]:
+                        replace(folder/name, after[name])
+                        written.append(name)
+                reload_records()
+            except Exception:
+                for name in reversed(written):
+                    replace(folder/name, before[name])
+                reload_records()
+                raise
+            finally:
+                lock.unlink()
+        return {"changed": written, "commit_trailer": "Contribution-ID: "+key, "committed": False}

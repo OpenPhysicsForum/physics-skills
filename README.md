@@ -17,7 +17,7 @@ skills/<name>/
 ## Skill catalog
 
 - [`openphysics-commit`](skills/openphysics-commit/SKILL.md) — preview staged research, choose a contribution and review chips before committing.
-- [`openphysics-research-log`](skills/openphysics-research-log/SKILL.md) — trace claim dependencies and credit, inspect supporting files and prepare a Theory Bench update.
+- [`openphysics-research-log`](skills/openphysics-research-log/SKILL.md) — trace claims and credit, preview a research log diff and apply approved local changes through MCP.
 
 - [`scientific-work-explainer`](skills/scientific-work-explainer/SKILL.md) — turn a scientific paper into a layered explanation and an expandable HTML reader.
 
