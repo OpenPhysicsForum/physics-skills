@@ -186,11 +186,21 @@ def check(table):
             flagged = sorted(q for q in reach if "circularity" in flags_of(q))
             if flagged:
                 warnings.append(f"verdict is 'raw-observable' but circularity is flagged on: " + ", ".join(flagged))
-        if level == "model-dependent" and not any(by_id[q].get("layer") == "interpreted" for q in reach):
-            warnings.append(
-                "verdict is 'model-dependent' but no quantity it depends on is marked 'interpreted'" if given
-                else "verdict is 'model-dependent' but no quantity in the table is marked 'interpreted'"
+        if level == "model-dependent":
+            has_model_step = any(
+                by_id[q].get("layer") == "interpreted"
+                or (
+                    by_id[q].get("layer") == "reduction"
+                    and (assumptions_of(q) or "prior-sensitivity" in flags_of(q))
+                )
+                for q in reach
             )
+            if not has_model_step:
+                warnings.append(
+                    "verdict is 'model-dependent' but no quantity it depends on is 'interpreted' or a 'reduction' with assumptions or 'prior-sensitivity'"
+                    if given
+                    else "verdict is 'model-dependent' but no quantity in the table is 'interpreted' or a 'reduction' with assumptions or 'prior-sensitivity'"
+                )
 
     counts = {layer: sum(1 for i in by_id.values() if i.get("layer") == layer) for layer in LAYERS}
     return {

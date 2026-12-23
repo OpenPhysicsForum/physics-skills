@@ -229,7 +229,10 @@ class ReviewFeedbackTest(unittest.TestCase):
         table = copy.deepcopy(GOOD)
         table["verdict"]["depends_on"] = ["Q2"]
         _, result = self.result(table)
-        self.assertIn("verdict is 'model-dependent' but no quantity it depends on is marked 'interpreted'", result["warnings"])
+        self.assertIn(
+            "verdict is 'model-dependent' but no quantity it depends on is 'interpreted' or a 'reduction' with assumptions or 'prior-sensitivity'",
+            result["warnings"],
+        )
         _, result = self.result(GOOD)
         self.assertEqual(result["warnings"], [])
 
@@ -268,6 +271,35 @@ class ReviewFeedbackTest(unittest.TestCase):
                 )
         code, result = self.result(self.raw_verdict_table())
         self.assertEqual(code, 0)
+        self.assertEqual(result["warnings"], [])
+
+
+
+    def test_model_dependent_accepts_reduction_with_assumptions_under_strict(self):
+        table = {
+            "claim": "Example: foreground-subtracted counts show an excess.",
+            "source": "Example source",
+            "quantities": [
+                {"id": "Q1", "quantity": "raw detector counts", "layer": "raw", "obtained_from": []},
+                {
+                    "id": "Q2",
+                    "quantity": "foreground-subtracted counts",
+                    "layer": "reduction",
+                    "obtained_from": ["Q1"],
+                    "assumptions": ["parametric foreground template"],
+                    "stated_in_source": "yes",
+                },
+            ],
+            "verdict": {
+                "level": "model-dependent",
+                "basis": "The excess depends on the foreground template used during reduction.",
+                "depends_on": ["Q2"],
+            },
+        }
+        run = self.run_table(table, "--strict")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        result = json.loads(run.stdout)
+        self.assertEqual(result["status"], "complete")
         self.assertEqual(result["warnings"], [])
 
 

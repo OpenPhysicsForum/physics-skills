@@ -18,7 +18,7 @@ A derived number can be quoted as a measurement even though computing it used a 
    - **Model-interpreted:** a quantity computed with a physical or statistical model, such as a luminosity distance from standardized light curves.
    Name borderline quantities and give the reason for their layer.
 3. **Trace the inference chain.** For each step from raw data to conclusion, record its inputs and added assumptions or priors, and whether each is stated in the source. Flag these problems:
-   - **Circularity:** a test of theory B uses a derived quantity whose reduction or interpretation already assumed theory A, especially when A is the theory B is compared against.
+   - **Circularity:** a test of theory B treats a derived quantity whose reduction or interpretation assumed theory A as independent evidence—especially when comparing B against A—without recomputing or accounting for that dependence.
    - **Unstated prior:** an assumption that affects the value but is not reported.
    - **Prior sensitivity:** the conclusion could change if a stated assumption changed, or if a parameter co-fitted with it is degenerate with it. Say what evidence would show this; do not invent a shift.
    When the target is a comparison between models, also check whether the assumptions are shared by all models under test.

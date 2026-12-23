@@ -24,7 +24,7 @@ Write the chain as ordered steps from raw data to the stated conclusion. For eac
 3. Assumptions or priors added, each marked **stated** or **unstated** in the source.
 4. Flags, if any: `circularity`, `unstated-prior`, `prior-sensitivity`.
 
-Circularity test: would the derived quantity change if the theory being tested were replaced by the theory it is compared with? If yes, and the comparison uses that derived quantity, flag circularity and name both theories.
+Circularity test: would the derived quantity change if the theory assumed in deriving it were replaced by the theory being tested? If yes, and the comparison treats that derived quantity as independent evidence without recomputing it consistently under each theory or accounting for the dependence, flag circularity and name both theories. Shared or consistently recomputed assumptions are model dependence, not circularity.
 
 Prior sensitivity also covers degeneracy: a parameter fitted jointly with the quantity of interest can absorb changes in an assumption. Record co-fitted nuisance parameters that are degenerate with the reported value.
 
@@ -44,8 +44,8 @@ After the table give:
 
 - **Claim audited:** quoted, with source.
 - **Inference chain:** the ordered steps.
-- **Verdict:** `raw-observable` if the conclusion follows from raw or reduced data without a physical-model assumption that is under test; `model-dependent` if it relies on at least one such assumption; `inconclusive` if a needed source, product definition, or assumption could not be checked.
-- **Scope:** the assumptions the verdict depends on, what remains valid under other assumptions, and anything not checked.
+- **Verdict:** `raw-observable` if the conclusion follows from raw or reduced data without relying on physical-model assumptions; `model-dependent` if it relies on at least one physical-model assumption (in an `interpreted` quantity or a `reduction` step); `inconclusive` if a needed source, product definition, or assumption could not be checked.
+- **Scope:** the assumptions the verdict depends on (noting which are shared across compared models and which are under test), what remains valid under other assumptions, and anything not checked.
 
 ## JSON form for the checker
 
