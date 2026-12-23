@@ -303,5 +303,34 @@ class ReviewFeedbackTest(unittest.TestCase):
         self.assertEqual(result["warnings"], [])
 
 
+
+    def test_deep_chain_does_not_hit_recursion_limit(self):
+        n = 1200
+        chain = [{"id": "Q1", "quantity": "raw input", "layer": "raw", "obtained_from": []}]
+        for i in range(2, n):
+            chain.append({"id": f"Q{i}", "quantity": f"step {i}", "layer": "reduction", "obtained_from": [f"Q{i - 1}"]})
+        chain.append({
+            "id": f"Q{n}",
+            "quantity": "final inferred value",
+            "layer": "interpreted",
+            "obtained_from": [f"Q{n - 1}"],
+            "assumptions": ["physical model"],
+            "stated_in_source": "yes",
+        })
+        for order, quantities in (("oldest-first", chain), ("newest-first", list(reversed(chain)))):
+            with self.subTest(order=order):
+                table = {
+                    "claim": "Example deep chain.",
+                    "source": "Example source",
+                    "quantities": quantities,
+                    "verdict": {"level": "model-dependent", "basis": "Uses final inferred value.", "depends_on": [f"Q{n}"]},
+                }
+                run = self.run_table(table, "--strict")
+                self.assertEqual(run.returncode, 0, run.stderr)
+                result = json.loads(run.stdout)
+                self.assertEqual(result["status"], "complete")
+                self.assertEqual(result["warnings"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -106,29 +106,42 @@ def check(table):
     # Cycles.
     state = {}
 
-    def visit(qid, trail):
-        state[qid] = "open"
+    def valid_parents(qid):
         parents = by_id[qid].get("obtained_from", [])
-        for parent in parents if isinstance(parents, list) else []:
-            if not isinstance(parent, str) or parent not in by_id or parent == qid:
+        if not isinstance(parents, list):
+            return []
+        return [p for p in parents if isinstance(p, str) and p in by_id and p != qid]
+
+    for start_id, item in by_id.items():
+        if start_id in state or not isinstance(item.get("obtained_from", []), list):
+            continue
+        state[start_id] = "open"
+        trail = [start_id]
+        stack = [(start_id, iter(valid_parents(start_id)))]
+        while stack:
+            qid, it = stack[-1]
+            parent = next(it, None)
+            if parent is None:
+                state[qid] = "done"
+                stack.pop()
+                trail.pop()
                 continue
             if state.get(parent) == "open":
-                errors.append("cycle in 'obtained_from': " + " -> ".join(trail + [qid, parent]))
+                errors.append("cycle in 'obtained_from': " + " -> ".join(trail + [parent]))
             elif parent not in state:
-                visit(parent, trail + [qid])
-        state[qid] = "done"
+                state[parent] = "open"
+                trail.append(parent)
+                stack.append((parent, iter(valid_parents(parent))))
 
-    for qid, item in by_id.items():
-        if qid not in state and isinstance(item.get("obtained_from", []), list):
-            visit(qid, [])
-
-    def ancestors(qid, seen=None):
-        seen = set() if seen is None else seen
-        parents = by_id[qid].get("obtained_from", [])
-        for parent in parents if isinstance(parents, list) else []:
-            if isinstance(parent, str) and parent in by_id and parent not in seen and parent != qid:
-                seen.add(parent)
-                ancestors(parent, seen)
+    def ancestors(qid):
+        seen = set()
+        work = [qid]
+        while work:
+            cur = work.pop()
+            for parent in valid_parents(cur):
+                if parent not in seen:
+                    seen.add(parent)
+                    work.append(parent)
         return seen
 
     verdict = table.get("verdict")
