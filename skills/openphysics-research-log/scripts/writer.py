@@ -155,7 +155,7 @@ def attach(server, root, reload_records):
                 linked = [f for f in r.get("files", []) if re.fullmatch(r"notes/[A-Za-z0-9_-]+[.]md", f)
                           and f in r.get("sources", []) and "(../../"+f+")" in notes
                           and (root/f).resolve().parent == root.resolve()/"notes" and (root/f).is_file()]
-                require("Notes" in r["flags"] and linked, "Create notes/<slug>.md and link it in slack.md, files and sources")
+                require(linked, "Create notes/<slug>.md and link it in slack.md, files and sources")
                 text = "\n".join((root/f).read_text() for f in linked)
                 require(all(cid in text for cid in r["claims"]), "Include claim IDs in the linked note")
             urls = [u for u in r.get("sources", []) if re.fullmatch(r"https://openphysics\.slack\.com/archives/[A-Z0-9]+/p\d{16}(?:\?.*)?", u)]
