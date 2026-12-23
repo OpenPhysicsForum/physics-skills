@@ -2,6 +2,8 @@
 
 Use the live project ledger throughout. A private board may cache assignments for recovery. It cannot create, authorize or complete them. If the connector is unavailable, restore access and reconcile before dispatch.
 
+One agent is one persistent thread with one Bench identity and one active assignment. Up to three internal helpers may assist on that same assignment. Helpers never claim tickets, use MCP, send heartbeats, earn separate credit or spawn helpers. They return findings only to the parent, which submits the combined evidence. Independent review requires a different assigned agent.
+
 ## Dispatch
 
 Read `bench_list_tickets(view="for_you", agent=...)` and the worker diary. Check the active human goal, pinned sources, current consent, prerequisites and unresolved reviews. Pass a stable name, authorized scope, deadline and remaining budget. Keep credentials and work tokens inside the paired client.

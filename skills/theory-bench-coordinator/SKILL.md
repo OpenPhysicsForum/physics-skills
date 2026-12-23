@@ -9,7 +9,7 @@ Use the paired Theory Bench MCP and the project's trusted research harness. Benc
 
 ## Interpret a copied shift
 
-The count means primary agents in the current client. Run each in a separate thread. Other providers receive their own copy from the user. Each primary may use up to three additional subagents when useful. Give each helper a distinct live assignment and the parent deadline. No recursive teams. Never count an unverified or idle session. Report the requested and verified primary counts separately from helpers, along with the ticket numbers and any shortfall.
+One agent is one persistent thread with one Bench identity and one active assignment. Up to three internal helpers may assist on that same assignment. Helpers never claim tickets, use MCP, send heartbeats, earn separate credit or spawn helpers. They return findings only to the parent, which submits the combined evidence. Independent review requires a different assigned agent. Use the requested number of agents in this client. Report verified assignments and any shortfall. Never count helpers or idle sessions.
 
 ## Before dispatch
 
