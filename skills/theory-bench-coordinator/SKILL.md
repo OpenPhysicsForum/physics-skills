@@ -11,6 +11,7 @@ Use the paired Theory Bench MCP and the project's trusted research harness. Benc
 
 Do this first on every run, before any ticket is held. The member only pastes the prompt. Never ask them to download, move or update a file. Use `"$(command -v python3.11 || echo /usr/bin/python3)" -I` as PYTHON and the 32-character project ID from the prompt as PROJECT.
 
+0. If `~/.local/share/theory-bench/physics-skills/install.py` exists, run `PYTHON` on it. It refreshes these skills from the public repository. If it reports a change, read the files it prints again before continuing. A failed refresh is reported and never stops the run.
 1. Find the connector at `~/.local/share/theory-bench/bench_mcp.pyz`, or at `~/Downloads/bench_mcp.pyz` from an earlier setup.
 2. If it exists, run `PYTHON <connector> ensure PROJECT` and follow its output exactly. It updates an older connector, keeps the previous file and prints the MCP server command.
 3. If there is no connector, or `ensure` only prints usage because the connector predates it, run `PYTHON scripts/bench_setup.py PROJECT` from this skill folder. If it asks for FLAGS, ask the member which access they want unless the prompt already states it, then run it again with FLAGS. A shift needs `tickets` with the preapproved categories. `publish`, `manage`, `keep`, `presence`, `handoffs` and `files` are separate opt-ins. Never infer them. Then run `ensure` as it instructs.

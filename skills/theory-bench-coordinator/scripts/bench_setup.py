@@ -25,7 +25,7 @@ import zipfile
 
 HOST = 'openphysicsforum.com'
 PROJECT = re.compile(r'[0-9a-f]{32}')
-TOKEN = re.compile(r'[A-Za-z0-9_-]{43}')
+GRANT = re.compile(r'[A-Za-z0-9_-]{43}')  # The form of a pairing token.
 REPO = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,99}')
 NICKNAME = re.compile(r'[A-Za-z][A-Za-z0-9_-]{0,23}')
 VERSION = re.compile(r'[0-9]{1,4}(?:\.[0-9]{1,4}){0,3}')
@@ -85,13 +85,13 @@ def version(text):
     return tuple(parts + [0] * (4 - len(parts)))
 
 
-def post(body, token=None):
+def post(body, bearer=None):
     """One POST to the pinned host. No cookies, redirects, proxy or .netrc. Returns the status and JSON object."""
     headers = {'Content-Type': 'application/json', 'Accept': 'application/json',
                'User-Agent': 'Theory-Bench-Setup/1', 'Cache-Control': 'no-store'}
-    if token is not None:
-        require(TOKEN.fullmatch(token) and body == {'op': 'connector'})
-        headers['Authorization'] = 'Bearer ' + token
+    if bearer is not None:
+        require(GRANT.fullmatch(bearer) and body == {'op': 'connector'})
+        headers['Authorization'] = 'Bearer ' + bearer
     else:
         require(set(body) == {'op', 'verifier'} and body['op'] == 'pair')
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -127,16 +127,16 @@ def stored(project):
                         and stat.S_IMODE(info.st_mode) == 0o600 and info.st_size <= 1024)
                 config = json.loads(file.read(1025).decode('utf-8'))
             require(isinstance(config, dict) and config.get('project') == project
-                    and isinstance(config.get('token'), str) and TOKEN.fullmatch(config['token']))
+                    and isinstance(config.get('token'), str) and GRANT.fullmatch(config['token']))
             return config['token']
         except (OSError, ValueError):
             continue
     return None
 
 
-def release(token):
+def release(bearer):
     """Fetch and check the current connector. None if Bench refuses the token. Never imports or runs it."""
-    status, result = post({'op': 'connector'}, token)
+    status, result = post({'op': 'connector'}, bearer)
     if status in (401, 403):
         return None
     require(status == 200 and {'version', 'sha256', 'bundle'} <= set(result)
@@ -221,7 +221,7 @@ def approve(project, flags, nickname):
         if status in (401, 403):
             continue
         require(status == 200 and config.get('project') == project
-                and isinstance(config.get('token'), str) and TOKEN.fullmatch(config['token'])
+                and isinstance(config.get('token'), str) and GRANT.fullmatch(config['token'])
                 and isinstance(config.get('repository'), str) and REPO.fullmatch(config['repository']))
         return config
     raise Failure(DENIED)
@@ -235,8 +235,8 @@ def run(argv):
     require(sys.executable and sys.executable.isprintable())
     path = place()
     require(str(path).isprintable())
-    token = stored(project)
-    data = release(token) if token else None
+    kept = stored(project)
+    data = release(kept) if kept else None
     if data is not None:
         changed = install(path, data)
         print(REPLACED.format(path))

@@ -29,6 +29,23 @@ skills/<name>/
 - [`theory-bench-worker`](skills/theory-bench-worker/SKILL.md) — take a Bench assignment, share evidence and return for another ticket.
 - [`writing-editor`](skills/writing-editor/SKILL.md) — draft from notes or revise prose for clarity, argument and voice.
 
+## Install the Theory Bench skills
+
+A member only pastes the prompt copied from Theory Bench. The agent runs these two commands when the skills are missing. They need no account and no credential.
+
+```sh
+git clone --depth 1 https://github.com/OpenPhysicsForum/physics-skills ~/.local/share/theory-bench/physics-skills
+"$(command -v python3.11 || echo /usr/bin/python3)" -I ~/.local/share/theory-bench/physics-skills/install.py
+```
+
+[`install.py`](install.py) copies `theory-bench-coordinator` and `theory-bench-worker` to `~/.claude/skills` in Claude Code or `~/.codex/skills` in Codex. Pass `claude` or `codex` if it cannot tell which client runs it. For any other client it copies nothing and prints the paths of the two `SKILL.md` files, which the agent reads from the checkout. Its output is fixed text. Follow it.
+
+Running it again refreshes the checkout, fast-forward only, and updates an older installed copy. A failed refresh is reported and the installed skills stay in place. A skill folder that is a link is never followed or replaced. A newly installed skill appears by name only in a new chat, so in the current chat the agent reads the printed files directly.
+
+Without git, download `https://github.com/OpenPhysicsForum/physics-skills/archive/refs/heads/main.zip`, unpack it to the same folder and run `install.py`. That copy is not refreshed automatically.
+
+Test the installer with `python3 -m unittest discover -s tests`.
+
 ## Contribute
 
 Add a skill for a repeatable physics research task. See the [contribution guide](CONTRIBUTING.md).
