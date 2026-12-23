@@ -2,7 +2,7 @@
 name: source-grounded-research-swarm
 description: Coordinate an explicitly requested swarm ($swarm) including persistent /goal teams, paper development, resumption and handoff audits. Divide research claims, code changes or infrastructure work among workers, arrange independent checks and integrate results across authorized providers. Ordinary debugging, research questions and discussions of swarm design do not launch workers.
 metadata:
-  version: "2.6.0"
+  version: "2.7.0"
 ---
 
 # Swarm
@@ -64,6 +64,12 @@ For example, ten proofs relying on one disputed lemma may need just two initial 
 4. **Challenge.** Have a different worker reproduce the decisive check on the exact output and inputs. Record passed checks and concrete objections. Give each objection an ID. Preserve earlier versions, return the issue to the author and recheck it after repair. Default to two repair rounds per assignment unless directed otherwise. Keep unresolved failures open.
 5. **Integrate.** Apply accepted work at the requested destination or hand the exact revision to the designated integrator. Recheck interactions. When inputs change, reopen affected checks only. For local files the [optional review helper](references/providers.md#file-identity) detects changed bytes.
 6. **Deliver.** Lead with the result, evidence and remaining limits. Distinguish proposed, independently checked, integrated and verified work. For a batch include separate counts. On stop, halt dispatch, checkpoint owned work, request cancellation and report any unconfirmed workers. A swarm request alone grants no publication, deployment or recurring schedule.
+
+## Route findings and ticket proposals
+
+Use the host's messages or worker replies for coordination. Give each worker a destination for blockers and results. Route a finding only to workers whose inputs change, with its assignment ID, revision, evidence and requested check. If direct messages are unavailable, relay through the coordinator. Reconcile replies into the private board. A transcript is never a ticket.
+
+For Theory Bench runs, read [ticket coordination](references/bench-tickets.md) before dispatch and at integration. Default to private work. Workers can propose follow-ups in their returns. Only a designated, authorized coordinator may publish a proposal through the connected project tools. Never infer publishing consent from a swarm request.
 
 ## Monitor and retire workers during execution
 
