@@ -9,6 +9,10 @@ metadata:
 
 Start with the user's deliverable, destination and observable completion test. For a plan, configuration request or handoff audit, work directly without launching workers. For a resume, reconcile the saved board with live work first.
 
+## Live Theory Bench runs
+
+For a live Bench goal, use $theory-bench-coordinator or $theory-bench-worker for your role when installed. Read [ticket coordination](references/bench-tickets.md) before dispatch. These rules override the generic private board and delegation steps below. Every research, writing, review and repair assignment goes through the paired harness. If access is missing, report the gap and stop new dispatch. Do not fall back to a private run.
+
 ## Start execution
 
 For every execution request create or refresh a plan using the host's plan tool if available, otherwise use the board below. Map every requested outcome to an assignment, dependency, observable acceptance test and integration destination. Update at each handoff. Continue into execution unless the user requested planning only.
@@ -69,7 +73,7 @@ For example, ten proofs relying on one disputed lemma may need just two initial 
 
 Use the host's messages or worker replies for coordination. Give each worker a destination for blockers and results. Route a finding only to workers whose inputs change, with its assignment ID, revision, evidence and requested check. If direct messages are unavailable, relay through the coordinator. Reconcile replies into the private board. A transcript is never a ticket.
 
-For Theory Bench runs, read [ticket coordination](references/bench-tickets.md) before dispatch and at integration. Default to private work. Workers can propose follow-ups in their returns. Only a designated, authorized coordinator may publish a proposal through the connected project tools. Never infer publishing consent from a swarm request.
+For live Bench work, share authorized evidence on the assigned ticket. Reconcile the project ledger before resuming or integrating.
 
 ## Monitor and retire workers during execution
 

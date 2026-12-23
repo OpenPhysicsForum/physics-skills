@@ -25,6 +25,8 @@ skills/<name>/
 - [`jhep-writeup`](skills/jhep-writeup/SKILL.md) — draft a JHEP paper from your notes.
 - [`skill-creator`](skills/skill-creator/SKILL.md) — write a reusable skill for a specific workflow.
 - [`source-grounded-research-swarm`](skills/source-grounded-research-swarm/SKILL.md) — coordinate one-shot or persistent research and engineering teams, test the central claim of a paper and integrate reviewed work.
+- [`theory-bench-coordinator`](skills/theory-bench-coordinator/SKILL.md) — run a live goal through assignment, review, publication and feedback.
+- [`theory-bench-worker`](skills/theory-bench-worker/SKILL.md) — take a Bench assignment, share evidence and return for another ticket.
 - [`writing-editor`](skills/writing-editor/SKILL.md) — draft from notes or revise prose for clarity, argument and voice.
 
 ## Contribute
