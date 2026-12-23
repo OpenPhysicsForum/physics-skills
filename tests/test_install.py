@@ -196,6 +196,10 @@ class RefreshTests(unittest.TestCase):
         # Another origin is never fetched. Without git the checkout is used as it is.
         with patch.object(i, 'SOURCE', 'https://github.com/OpenPhysicsForum/physics-skills'):
             self.assertEqual(i.run(['codex'], self.root)[0][0], i.REFRESH_SKIPPED)
+        self.git(self.root, 'checkout', '-q', '-b', 'my-work')
+        with patch.object(i, 'git', wraps=i.git) as used:
+            self.assertEqual(i.run(['codex'], self.root)[0][0], i.REFRESH_SKIPPED)  # Not on main.
+        self.assertFalse(any('fetch' in call.args for call in used.call_args_list))
         with patch.object(i.shutil, 'which', return_value=None):
             self.assertEqual(i.run(['codex'], self.root), ([i.REFRESH_SKIPPED,
                              *(i.CURRENT.format(n, self.home/'.codex'/'skills'/n) for n in i.SKILLS), i.READY], 0))

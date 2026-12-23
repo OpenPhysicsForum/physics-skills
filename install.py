@@ -31,7 +31,7 @@ copied and the paths of the SKILL.md files in this checkout are printed.
 The checkout is first refreshed from the public repository, fast-forward only."""
 REFRESHED = 'Refreshed this checkout from the public repository.'
 REFRESH_CURRENT = 'This checkout is already current.'
-REFRESH_SKIPPED = ('This checkout was not refreshed because git is missing or it is not a clone of the public repository. '
+REFRESH_SKIPPED = ('This checkout was not refreshed because git is missing or it is not a clone of the public repository on main. '
                    'The skills in it are used as they are.')
 REFRESH_FAILED = ('This checkout could not be refreshed. The skills in it are used as they are. '
                   'Tell the member and continue.')
@@ -74,6 +74,9 @@ def refresh(root):
             return REFRESH_SKIPPED
         status, origin = git(root, 'remote', 'get-url', 'origin')
         if status or origin.rstrip('/').removesuffix('.git') != SOURCE:
+            return REFRESH_SKIPPED
+        # A developer's own branch is never moved. Only a checkout of main is refreshed.
+        if git(root, 'rev-parse', '--abbrev-ref', 'HEAD') != (0, 'main'):
             return REFRESH_SKIPPED
         _, before = git(root, 'rev-parse', 'HEAD')
         if git(root, 'fetch', '--quiet', 'origin', 'main')[0]:
