@@ -1,0 +1,22 @@
+[
+  {
+    "query": "Is this reported tension between the two measurements model-independent?",
+    "should_trigger": true
+  },
+  {
+    "query": "Which assumptions go into the halo mass quoted from this weak-lensing analysis?",
+    "should_trigger": true
+  },
+  {
+    "query": "Separate the raw observables from the model-interpreted quantities in this supernova result.",
+    "should_trigger": true
+  },
+  {
+    "query": "Find a counterexample to the claim that this kernel vanishes at separated points.",
+    "should_trigger": false
+  },
+  {
+    "query": "Copyedit the abstract of our paper on supernova distances.",
+    "should_trigger": false
+  }
+]

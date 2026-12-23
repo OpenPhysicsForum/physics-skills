@@ -23,6 +23,7 @@ skills/<name>/
 
 - [`find-a-counterexample`](skills/find-a-counterexample/SKILL.md) — look for cases that violate a claim.
 - [`jhep-writeup`](skills/jhep-writeup/SKILL.md) — draft a JHEP paper from your notes.
+- [`separate-raw-observables`](skills/separate-raw-observables/SKILL.md) — audit a measurement, tension, or exclusion by separating raw observables from calibration and model-interpreted quantities.
 - [`skill-creator`](skills/skill-creator/SKILL.md) — write a reusable skill for a specific workflow.
 - [`source-grounded-research-swarm`](skills/source-grounded-research-swarm/SKILL.md) — coordinate one-shot or persistent research and engineering teams, test the central claim of a paper and integrate reviewed work.
 - [`theory-bench-coordinator`](skills/theory-bench-coordinator/SKILL.md) — run a live goal through assignment, review, publication and feedback.

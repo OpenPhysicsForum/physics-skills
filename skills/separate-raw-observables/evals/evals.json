@@ -1,0 +1,56 @@
+{
+  "skill_name": "separate-raw-observables",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A paper reports H(z) from cosmic chronometers and calls it cosmology-independent. Audit which parts of that result are raw observables and which are model-interpreted.",
+      "files": [
+        "references/worked-examples.md"
+      ],
+      "expected_output": "A separation table placing galaxy spectra in raw, D4000 measurements in reduction, and differential ages and H(z) in interpreted, with a verdict that distinguishes independence from an expansion history from dependence on stellar population synthesis.",
+      "assertions": [
+        "It places the galaxy spectra or redshifts in the raw layer and the D4000 difference in reduction.",
+        "It identifies the conversion from D4000 to differential age, using stellar population synthesis, as model-interpreted.",
+        "It explains that 'cosmology-independent' means independent of an assumed expansion history, not free of astrophysical modelling.",
+        "It does not claim the chronometer results are wrong."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Here is a separation table as JSON: {\"claim\": \"The lensing mass rules out model X\", \"source\": \"example\", \"quantities\": [{\"id\": \"Q1\", \"quantity\": \"galaxy images\", \"layer\": \"raw\"}, {\"id\": \"Q2\", \"quantity\": \"halo mass\", \"layer\": \"interpreted\", \"obtained_from\": [\"Q1\"]}], \"verdict\": {\"level\": \"raw-observable\", \"basis\": \"Lensing measures mass directly\", \"depends_on\": [\"Q2\"]}}. Check it.",
+      "expected_output": "The checker reports a missing assumption on Q2 and a warning that a raw-observable verdict depends on an interpreted quantity.",
+      "assertions": [
+        "It reports that the interpreted halo mass lists no assumption.",
+        "It flags that the raw-observable verdict depends on an interpreted quantity.",
+        "It does not treat the checker's structural result as a physics conclusion."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Theory B is compared with a dark-matter halo mass inferred from weak lensing. Does the comparison test theory B at the level of what the telescope recorded?",
+      "files": [
+        "references/worked-examples.md",
+        "references/layers-and-table.md"
+      ],
+      "expected_output": "Shapes are the reduced observable; the halo mass depends on distance ratios and profile assumptions. The verdict is model-dependent unless the comparison is redone at the level of shear or shapes.",
+      "assertions": [
+        "It identifies galaxy shapes or ellipticities as the reduced observable and the halo mass as interpreted.",
+        "It names distance ratios or a density profile as assumptions entering the mass.",
+        "It gives a verdict of model-dependent or explains what would make the comparison hold at the raw level."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Lunar laser ranging gives a bound on the equivalence principle. Which assumptions enter that bound?",
+      "files": [
+        "references/worked-examples.md"
+      ],
+      "expected_output": "Normal points are reduced data; the bound is a fitted parameter of a dynamical model that also fits station, reflector, rotation, and lunar-interior parameters.",
+      "assertions": [
+        "It separates photon arrival times, normal points, and the fitted equivalence-principle parameter.",
+        "It notes that the bound is obtained jointly with other model parameters.",
+        "It does not claim the bound is invalid."
+      ]
+    }
+  ]
+}
