@@ -57,6 +57,15 @@ The member approves in Bench. Never approve your own access."""
 NEED_FLAGS = ('No usable pairing is stored for this project. Nothing was changed. Ask the member which access to request, '
               'then run this again with FLAGS. See --help.')
 WAITING = 'Waiting up to four minutes for the member to approve this request in Bench.'
+CONFIRM_TRIES = 5
+CONFIRM_NEEDED = 'Approved in Bench. Type the 6-digit code that Bench now shows in the browser where you approved.'
+CONFIRM_WRONG = 'That is not the code Bench shows in your browser. Check it and try again.'
+CONFIRM_SHAPE = 'The code is six digits.'
+CONFIRM_ENDED = ('Bench ended this request without the right code. Nothing was changed. Run this again and approve '
+                 'the new request ID.')
+CONFIRM_NO_TERMINAL = ('Bench approved the request and now asks for the 6-digit code shown in the member\'s browser, which only '
+                       'a person at a terminal can type. Nothing was changed. Ask the member to run this in their own '
+                       'terminal, approve the new request ID it prints, and type the code there: {}')
 DENIED = ('Bench did not approve the request in time or access is unavailable. Nothing was changed. '
           'Check membership and run this again.')
 FAILED = ('Setup could not be completed. The installed connector was not changed. '
@@ -210,7 +219,8 @@ def post(body, bearer=None):
         require(GRANT.fullmatch(bearer) and body == {'op': 'connector'})
         headers['Authorization'] = 'Bearer ' + bearer
     else:
-        require(set(body) == {'op', 'verifier'} and body['op'] == 'pair')
+        require(body.get('op') == 'pair' and set(body) in ({'op', 'verifier'}, {'op', 'verifier', 'confirm'})
+                and re.fullmatch('[0-9a-f]{64}', body['verifier']) and re.fullmatch('[0-9]{6}', body.get('confirm', '000000')))
     tls = trusted_roots()
     conn = http.client.HTTPSConnection(HOST, timeout=30, context=tls)
     try:
@@ -357,11 +367,42 @@ def command(path):
     return ' '.join("'" + part.replace("'", "'\\''") + "'" for part in (sys.executable, '-I', str(path)))
 
 
+def request_id(verifier):
+    """What the member types into the approval dialog: the same ten characters the host derives. The
+    review link carries only the challenge, which does not give them away."""
+    return hashlib.sha256(('bench-request-id/' + verifier).encode()).hexdigest()[:10]
+
+
+def confirm(verifier, again, ask=None, terminal=None):
+    """The second step some hosts require: the six digits the approval dialog shows, typed where this runs.
+
+    Returns (200, pairing). Without a terminal nobody can type the code, so the failure names the command
+    the member should run themselves and nothing waits. The host ends the request after five wrong codes
+    or five minutes."""
+    terminal = sys.stdin.isatty() if terminal is None else terminal
+    if not terminal:
+        raise Failure(CONFIRM_NO_TERMINAL.format(again))
+    print(CONFIRM_NEEDED, flush=True)
+    for _ in range(CONFIRM_TRIES):
+        code = (ask or input)('6-digit code from Bench > ').strip().replace(' ', '')
+        if not re.fullmatch('[0-9]{6}', code):
+            print(CONFIRM_SHAPE, flush=True)
+            continue
+        status, config = post({'op': 'pair', 'verifier': verifier, 'confirm': code})
+        if status == 409:
+            print(CONFIRM_WRONG, flush=True)
+            continue
+        if status != 200:
+            break
+        return status, config
+    raise Failure(CONFIRM_ENDED)
+
+
 def approve(project, flags, nickname):
     """The member-approved request. The verifier stays in this process and is never printed."""
     verifier = secrets.token_hex(32)
     challenge = hashlib.sha256(verifier.encode()).hexdigest()
-    print('Check this request ID in Bench:', challenge[:10], flush=True)
+    print('Check this request ID in Bench:', request_id(verifier), flush=True)
     print('https://' + HOST + '/bench/#project=' + project + '&view=agent&access=' + flags + '&challenge=' + challenge
           + ('&nickname=' + nickname if nickname else ''), flush=True)
     print(WAITING, flush=True)
@@ -370,6 +411,10 @@ def approve(project, flags, nickname):
         status, config = post({'op': 'pair', 'verifier': verifier})
         if status in (401, 403):
             continue
+        if status == 409:
+            again = ' '.join("'" + part.replace("'", "'\\''") + "'" for part in (
+                sys.executable, '-I', str(Path(__file__).resolve()), project, flags, *([nickname] if nickname else [])))
+            status, config = confirm(verifier, again)
         require(status == 200 and config.get('project') == project
                 and isinstance(config.get('token'), str) and GRANT.fullmatch(config['token'])
                 and isinstance(config.get('repository'), str) and REPO.fullmatch(config['repository']))
