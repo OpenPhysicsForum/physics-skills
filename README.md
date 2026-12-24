@@ -31,18 +31,23 @@ skills/<name>/
 
 ## Install the Theory Bench skills
 
-A member only pastes the prompt copied from Theory Bench. The agent runs these two commands when the skills are missing. They need no account and no credential.
+A member only pastes the prompt copied from Theory Bench. The prompt names one commit of this repository, 40 hexadecimal characters, written here as SHA. The agent runs these commands with that commit. They need no account and no credential.
 
 ```sh
-git clone --depth 1 https://github.com/OpenPhysicsForum/physics-skills ~/.local/share/theory-bench/physics-skills
-"$(command -v python3.11 || echo /usr/bin/python3)" -I ~/.local/share/theory-bench/physics-skills/install.py
+D=~/.local/share/theory-bench/physics-skills
+test -d "$D/.git" || git clone --no-checkout https://github.com/OpenPhysicsForum/physics-skills "$D"
+git -C "$D" fetch --quiet origin SHA
+git -C "$D" checkout --quiet --detach SHA
+"$(command -v python3.11 || echo /usr/bin/python3)" -I "$D/install.py" --commit SHA
 ```
+
+The skills are installed only from that commit. The checkout is put on it before `install.py` runs, so the installer itself is the reviewed file. `install.py --commit SHA` then refuses unless `HEAD` is SHA and every file it is about to copy hashes to the file of that commit. It never fetches and never moves the checkout. A branch name, a short ID or a missing `--commit` installs nothing.
 
 [`install.py`](install.py) copies `theory-bench-coordinator` and `theory-bench-worker` to `~/.claude/skills` in Claude Code or `~/.codex/skills` in Codex. Pass `claude` or `codex` if it cannot tell which client runs it. For any other client it copies nothing and prints the paths of the two `SKILL.md` files, which the agent reads from the checkout. Its output is fixed text. Follow it.
 
-Running it again refreshes the checkout, fast-forward only, and updates an older installed copy. A failed refresh is reported and the installed skills stay in place. A skill folder that is a link is never followed or replaced. A newly installed skill appears by name only in a new chat, so in the current chat the agent reads the printed files directly.
+Running the commands again with a newer prompt moves the checkout to the commit that prompt names and updates an older installed copy. A skill folder that is a link is never followed or replaced. A newly installed skill appears by name only in a new chat, so in the current chat the agent reads the printed files directly.
 
-Without git, download `https://github.com/OpenPhysicsForum/physics-skills/archive/refs/heads/main.zip`, unpack it to the same folder and run `install.py`. That copy is not refreshed automatically.
+Git is required. Without it the commit cannot be proved and nothing is installed.
 
 Test the installer with `python3 -m unittest discover -s tests`.
 

@@ -29,7 +29,7 @@ GRANT = re.compile(r'[A-Za-z0-9_-]{43}')  # The form of a pairing token.
 REPO = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,99}')
 NICKNAME = re.compile(r'[A-Za-z][A-Za-z0-9_-]{0,23}')
 VERSION = re.compile(r'[0-9]{1,4}(?:\.[0-9]{1,4}){0,3}')
-FLAGS = {'log', 'tickets', 'publish', 'manage', 'keep', 'presence', 'handoffs', 'files',
+FLAGS = {'log', 'tickets', 'publish', 'manage', 'keep', 'presence', 'handoffs', 'files', 'inputs',
          'check', 'formalize', 'explore', 'maintenance'}
 SCOPES = ('tasks', 'tasks_files', 'team', 'team_files', 'files', 'log')
 BUNDLE_LIMIT = 4 * 1024 * 1024
@@ -46,8 +46,12 @@ Installs or replaces the Theory Bench connector for one project and stores the
 pairing the member approves in Bench. PROJECT is the 32-character project ID.
 FLAGS is log for read access, or tickets with comma-separated preapproved
 categories from check, formalize, explore and maintenance. Optional flags are
-publish, manage, keep, presence, handoffs and files. Ask the member which they
-want. Never infer them. Omit FLAGS only to replace an older connector that is
+publish, manage, keep, presence, handoffs, files and inputs. Dependent work
+reads the published result of its inputs from the repository, which needs
+files. inputs is the narrower choice for a ticket pairing without files: it
+reads only an input that Bench itself published and can verify on its own
+copy of the repository, and a ticket with any other input is handed back.
+Ask the member which they want. Never infer them. Omit FLAGS only to replace an older connector that is
 already paired. Give the member only the review link and request ID this prints.
 The member approves in Bench. Never approve your own access."""
 NEED_FLAGS = ('No usable pairing is stored for this project. Nothing was changed. Ask the member which access to request, '
@@ -69,6 +73,15 @@ NO_CLIENT = ('A client that cannot run local commands or add a stdio MCP server 
              'Say so and stop.')
 
 
+UNSIGNED = ('Bench offered a connector that the Theory Bench maintainers did not sign, or one that is older than '
+            'the installed connector. It was refused. The installed connector was not changed. Do not start Bench work. '
+            'Tell the member.')
+UNPINNED = ('This copy of the setup script has no release key pinned, so it cannot verify a connector. Nothing was '
+            'changed. Install the Theory Bench skills again from the commit that Bench names. Tell the member.')
+CONNECTOR_VERSION = re.compile(
+    rb"^INFO = \{'name':'theory-bench', 'version':'([0-9]{1,4}(?:\.[0-9]{1,4}){0,3})'\}$", re.M)
+
+
 class Failure(Exception):
     """Carries one of the fixed messages above. Nothing else is ever printed about an error."""
 
@@ -85,6 +98,110 @@ def version(text):
     return tuple(parts + [0] * (4 - len(parts)))
 
 
+# Release signing. See docs/release-signing.md. This block is the same text in bench_mcp.py and bench_setup.py.
+# Each entry is the 64 hexadecimal digits of an Ed25519 public key: the current key, then the next one, so
+# that a key can be rotated. An entry that is not 64 hexadecimal digits is ignored. With none, every release
+# is refused. The first is a placeholder until the owner pins the real key.
+RELEASE_KEYS = ('OWNER-MUST-PIN-THE-RELEASE-PUBLIC-KEY', '')
+RELEASE_NAMES = ('bench_mcp', 'bench_worker')
+_ED_P = 2**255 - 19
+_ED_L = 2**252 + 27742317777372353535851937790883648493
+_ED_D = -121665 * pow(121666, _ED_P - 2, _ED_P) % _ED_P
+_ED_I = pow(2, (_ED_P - 1) // 4, _ED_P)
+
+
+def _ed_add(a, b):
+    """RFC 8032 section 5.1.4, extended coordinates (X, Y, Z, T)."""
+    e, f = (a[1] - a[0]) * (b[1] - b[0]) % _ED_P, (a[1] + a[0]) * (b[1] + b[0]) % _ED_P
+    g, h = 2 * a[3] * b[3] * _ED_D % _ED_P, 2 * a[2] * b[2] % _ED_P
+    return ((f - e) * (h - g) % _ED_P, (h + g) * (f + e) % _ED_P, (h - g) * (h + g) % _ED_P, (f - e) * (f + e) % _ED_P)
+
+
+def _ed_mul(scalar, point):
+    result = (0, 1, 1, 0)
+    while scalar > 0:
+        if scalar & 1:
+            result = _ed_add(result, point)
+        point = _ed_add(point, point)
+        scalar >>= 1
+    return result
+
+
+def _ed_point(raw):
+    """RFC 8032 section 5.1.3. None unless raw is the canonical encoding of a point on the curve."""
+    if len(raw) != 32:
+        return None
+    y = int.from_bytes(raw, 'little')
+    sign, y = y >> 255, y & ((1 << 255) - 1)
+    if y >= _ED_P:
+        return None
+    x2 = (y * y - 1) * pow(_ED_D * y * y + 1, _ED_P - 2, _ED_P) % _ED_P
+    if x2 == 0:
+        if sign:
+            return None
+        x = 0
+    else:
+        x = pow(x2, (_ED_P + 3) // 8, _ED_P)
+        if (x * x - x2) % _ED_P:
+            x = x * _ED_I % _ED_P
+        if (x * x - x2) % _ED_P:
+            return None
+        if x & 1 != sign:
+            x = _ED_P - x
+    return (x, y, 1, x * y % _ED_P)
+
+
+_ED_B = _ed_point((4 * pow(5, _ED_P - 2, _ED_P) % _ED_P).to_bytes(32, 'little'))
+
+
+def ed25519_verify(public, message, signature):
+    """RFC 8032 section 5.1.7. Verification only. It handles no secret, so it need not run in constant time."""
+    if not (isinstance(public, bytes) and isinstance(message, bytes) and isinstance(signature, bytes)
+            and len(public) == 32 and len(signature) == 64):
+        return False
+    a, r, s = _ed_point(public), _ed_point(signature[:32]), int.from_bytes(signature[32:], 'little')
+    if a is None or r is None or s >= _ED_L:
+        return False
+    k = int.from_bytes(hashlib.sha512(signature[:32] + public + message).digest(), 'little') % _ED_L
+    left, right = _ed_mul(s, _ED_B), _ed_add(r, _ed_mul(k, a))
+    return ((left[0] * right[2] - right[0] * left[2]) % _ED_P == 0
+            and (left[1] * right[2] - right[1] * left[2]) % _ED_P == 0)
+
+
+def release_statement(name, stated, digest):
+    """The exact bytes a release signature covers: which archive, which version and which contents."""
+    return ('theory-bench release v1\n%s\n%s\n%s\n' % (name, stated, digest)).encode('ascii')
+
+
+def release_signed(name, stated, digest, signature):
+    """True only if one of the pinned keys signed this name, version and SHA-256. Never raises."""
+    import base64
+    try:
+        if not (name in RELEASE_NAMES and isinstance(stated, str) and re.fullmatch(r'[0-9]{1,4}(?:\.[0-9]{1,4}){0,3}', stated)
+                and isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest)
+                and isinstance(signature, str) and re.fullmatch('[A-Za-z0-9+/]{86}==', signature)):
+            return False
+        raw, statement = base64.b64decode(signature.encode('ascii'), validate=True), release_statement(name, stated, digest)
+        return any(ed25519_verify(bytes.fromhex(key), statement, raw)
+                   for key in RELEASE_KEYS if isinstance(key, str) and re.fullmatch('[0-9a-f]{64}', key))
+    except Exception:
+        return False
+# End of the release signing block.
+
+
+def trusted_roots():
+    """A TLS context with the system's certificate roots only.
+
+    -I does not stop OpenSSL from reading SSL_CERT_FILE and SSL_CERT_DIR, so a variable in the agent's
+    environment could add a root. They are removed from this process before the roots are loaded.
+    """
+    for name in ('SSL_CERT_FILE', 'SSL_CERT_DIR'):
+        os.environ.pop(name, None)
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    tls.load_default_certs()
+    return tls
+
+
 def post(body, bearer=None):
     """One POST to the pinned host. No cookies, redirects, proxy or .netrc. Returns the status and JSON object."""
     headers = {'Content-Type': 'application/json', 'Accept': 'application/json',
@@ -94,8 +211,7 @@ def post(body, bearer=None):
         headers['Authorization'] = 'Bearer ' + bearer
     else:
         require(set(body) == {'op', 'verifier'} and body['op'] == 'pair')
-    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    tls.load_default_certs()
+    tls = trusted_roots()
     conn = http.client.HTTPSConnection(HOST, timeout=30, context=tls)
     try:
         conn.request('POST', '/bench/mcp', body=json.dumps(body).encode(), headers=headers)
@@ -134,8 +250,36 @@ def stored(project):
     return None
 
 
-def release(bearer):
-    """Fetch and check the current connector. None if Bench refuses the token. Never imports or runs it."""
+def stated(data):
+    """The version a connector archive states in its own source, as text. None if it is not such an archive."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as bundle:
+            found = CONNECTOR_VERSION.findall(bundle.read('__main__.py'))
+        return found[0].decode() if len(found) == 1 else None
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+        return None
+
+
+def present(path):
+    """The connector already installed at path, as bytes, or None. Read as data only."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        return None
+    with os.fdopen(fd, 'rb') as file:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > BUNDLE_LIMIT:
+            return None
+        return file.read(BUNDLE_LIMIT + 1)
+
+
+def release(bearer, current=None):
+    """Fetch and check the current connector. None if Bench refuses the token. Never imports or runs it.
+
+    The SHA-256 in the reply proves nothing about who built the archive, because the same reply carries
+    both. Unless the archive is byte for byte the one already installed, a pinned maintainer key must have
+    signed its name, version and digest, and it must be newer than the installed one.
+    """
     status, result = post({'op': 'connector'}, bearer)
     if status in (401, 403):
         return None
@@ -145,6 +289,11 @@ def release(bearer):
     data = base64.b64decode(result['bundle'].encode('ascii'), validate=True)
     require(0 < len(data) <= BUNDLE_LIMIT
             and secrets.compare_digest(hashlib.sha256(data).hexdigest(), result['sha256']))
+    if current is None or current != data:
+        offered, installed = version(result['version']), version(stated(current)) if current else None
+        if not (release_signed('bench_mcp', result['version'], result['sha256'], result.get('signature'))
+                and offered is not None and (installed is None or offered > installed)):
+            raise Failure(UNSIGNED)
     offered = version(result['version'])
     require(offered is not None and offered >= FIRST)
     with zipfile.ZipFile(io.BytesIO(data)) as bundle:
@@ -153,6 +302,7 @@ def release(bearer):
         require(all(not item.is_dir() for item in items) and bundle.getinfo('__main__.py').file_size > 0
                 and sum(item.file_size for item in items) <= BUNDLE_LIMIT)
         require(bundle.testzip() is None)
+    require(current == data or stated(data) == result['version'])
     return data
 
 
@@ -235,8 +385,10 @@ def run(argv):
     require(sys.executable and sys.executable.isprintable())
     path = place()
     require(str(path).isprintable())
-    kept = stored(project)
-    data = release(kept) if kept else None
+    if not any(isinstance(key, str) and re.fullmatch('[0-9a-f]{64}', key) for key in RELEASE_KEYS):
+        raise Failure(UNPINNED)
+    kept, current = stored(project), present(path)
+    data = release(kept, current) if kept else None
     if data is not None:
         changed = install(path, data)
         print(REPLACED.format(path))
@@ -248,7 +400,7 @@ def run(argv):
         raise Failure(NEED_FLAGS)
     config = approve(project, flags, nickname)
     try:
-        data = release(config['token'])
+        data = release(config['token'], current)
         require(data is not None)
         install(path, data)
         print(INSTALLED.format(path), flush=True)

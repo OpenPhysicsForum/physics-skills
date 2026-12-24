@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
 """Install the Theory Bench skills from this checkout into the current client.
 
-python3 -I install.py [claude|codex|other]
+python3 -I install.py --commit SHA [claude|codex|other]
 
 Run by a member's agent at the start of a Theory Bench run. Standard library
 only. Python 3.9 or later. It copies skill folders. It never runs them and
 reads or writes nothing else.
+
+SHA is the full commit ID in the prompt the member copied from Theory Bench.
+Nothing is installed unless this checkout is exactly that commit: HEAD is the
+commit, and every file to copy is byte for byte the file of that commit. The
+checkout is never moved to another commit here. The agent fetches and checks
+out the commit first, as the README shows, so this file itself is the
+reviewed one before it runs.
 """
 import filecmp
+import hashlib
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import stat
@@ -22,19 +31,21 @@ SKILLS = ('theory-bench-coordinator', 'theory-bench-worker')
 FOLDERS = {'claude': ('.claude', 'skills'), 'codex': ('.codex', 'skills')}
 LIMIT = 200  # Files per skill. A skill is a handful of small text files.
 
-HELP = """python3 -I install.py [claude|codex|other]
+HELP = """python3 -I install.py --commit SHA [claude|codex|other]
 
 Copies theory-bench-coordinator and theory-bench-worker from this checkout to
-~/.claude/skills (Claude Code) or ~/.codex/skills (Codex). Without an argument
-the client is detected from its environment. For any other client nothing is
-copied and the paths of the SKILL.md files in this checkout are printed.
-The checkout is first refreshed from the public repository, fast-forward only."""
-REFRESHED = 'Refreshed this checkout from the public repository.'
-REFRESH_CURRENT = 'This checkout is already current.'
-REFRESH_SKIPPED = ('This checkout was not refreshed because git is missing or it is not a clone of the public repository on main. '
-                   'The skills in it are used as they are.')
-REFRESH_FAILED = ('This checkout could not be refreshed. The skills in it are used as they are. '
-                  'Tell the member and continue.')
+~/.claude/skills (Claude Code) or ~/.codex/skills (Codex). Without a client
+name the client is detected from its environment. For any other client nothing
+is copied and the paths of the SKILL.md files in this checkout are printed.
+SHA is the 40-character commit ID in the prompt copied from Theory Bench.
+Nothing is installed unless this checkout is exactly that commit."""
+COMMIT = re.compile('[0-9a-f]{40}')
+PINNED = 'This checkout is commit {}, as the prompt names.'
+UNPINNED = ('Nothing was installed. This checkout is not exactly commit {}, which the prompt names. '
+            'Run "git fetch origin {}" and "git checkout --detach {}" in it, then run this file again. '
+            'If that fails, tell the member and stop. Never install the skills from another commit.')
+NO_COMMIT = ('Nothing was installed. Run this file with --commit followed by the 40-character commit ID '
+             'in the prompt copied from Theory Bench. If the prompt has none, tell the member to copy the prompt again.')
 INSTALLED = 'Installed {} at {}.'
 UPDATED = 'Updated {} at {}.'
 CURRENT = '{} is already current at {}.'
@@ -62,30 +73,58 @@ def client(argv):
 def git(root, *args):
     """One quiet git command in the checkout. No prompts, hooks or pager."""
     env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GIT_PAGER='cat')
-    done = subprocess.run(['git', '-C', str(root), '-c', 'core.hooksPath=/dev/null', *args],
+    done = subprocess.run(['git', '-C', str(root), '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', *args],
                           capture_output=True, stdin=subprocess.DEVNULL, env=env, timeout=120)
     return done.returncode, done.stdout.decode('utf-8', 'replace').strip()
 
 
-def refresh(root):
-    """Fast-forward a clone of the public repository. Every failure leaves the checkout usable."""
+def blobs(root, commit, folder):
+    """{relative path: blob ID} of the regular files of one folder in the commit, or None."""
+    status, listing = git(root, 'ls-tree', '-r', '-z', '--full-tree', commit, '--', folder + '/')
+    if status:
+        return None
+    found = {}
+    for row in listing.split('\0'):
+        if not row:
+            continue
+        head, _, path = row.partition('\t')
+        fields = head.split()
+        if len(fields) != 3 or fields[1] != 'blob' or fields[0] not in ('100644', '100755'):
+            continue        # A link or a submodule is never copied, so it is never compared.
+        found[path[len(folder) + 1:]] = fields[2]
+    return found
+
+
+def pinned(root, commit, sources):
+    """True only if this checkout is exactly `commit` for everything that is about to be copied.
+
+    HEAD is the commit, and each file to copy hashes to the blob the commit names for it. The hash is
+    computed here from the file, so an index flag or a changed file cannot hide a difference. Git
+    checks the commit ID against the objects it stores."""
     try:
         if shutil.which('git') is None or not (root / '.git').exists():
-            return REFRESH_SKIPPED
-        status, origin = git(root, 'remote', 'get-url', 'origin')
-        if status or origin.rstrip('/').removesuffix('.git') != SOURCE:
-            return REFRESH_SKIPPED
-        # A developer's own branch is never moved. Only a checkout of main is refreshed.
-        if git(root, 'rev-parse', '--abbrev-ref', 'HEAD') != (0, 'main'):
-            return REFRESH_SKIPPED
-        _, before = git(root, 'rev-parse', 'HEAD')
-        if git(root, 'fetch', '--quiet', 'origin', 'main')[0]:
-            return REFRESH_FAILED
-        if git(root, 'merge', '--quiet', '--ff-only', 'FETCH_HEAD')[0]:
-            return REFRESH_FAILED
-        return REFRESH_CURRENT if git(root, 'rev-parse', 'HEAD')[1] == before else REFRESHED
-    except (OSError, subprocess.SubprocessError):
-        return REFRESH_FAILED
+            return False
+        if git(root, 'rev-parse', '--verify', 'HEAD^{commit}') != (0, commit):
+            return False
+        for source in sources:
+            wanted = blobs(root, commit, 'skills/' + source.name)
+            names = files(source)
+            if not wanted or {name.as_posix() for name in names} != {path for path in wanted
+                                                                      if not hidden(path)}:
+                return False
+            for name in names:
+                data = (source / name).read_bytes()
+                if hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest() != wanted[name.as_posix()]:
+                    return False
+        return True
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+
+
+def hidden(path):
+    """What `files` never copies: hidden files and folders, caches and compiled files."""
+    parts = path.split('/')
+    return any(part.startswith('.') or part == '__pycache__' for part in parts) or path.endswith('.pyc')
 
 
 def files(folder):
@@ -159,10 +198,15 @@ def place(source, target):
 
 def run(argv, root=None):
     root = Path(root).resolve() if root else Path(__file__).resolve().parent
-    lines = [refresh(root)]
+    if len(argv) < 2 or argv[0] != '--commit' or not COMMIT.fullmatch(argv[1]):
+        return [NO_COMMIT], 2
+    commit, argv = argv[1], argv[2:]
     sources = [root / 'skills' / name for name in SKILLS]
     if not all((source / 'SKILL.md').is_file() for source in sources):
-        return [*lines, BROKEN], 1
+        return [BROKEN], 1
+    if not pinned(root, commit, sources):
+        return [UNPINNED.format(commit, commit, commit)], 1
+    lines = [PINNED.format(commit)]
     kind = client(argv)
     if kind == 'other':
         return [*lines, OTHER, *(str(source / 'SKILL.md') for source in sources)], 0
@@ -181,7 +225,7 @@ def run(argv, root=None):
 
 
 def main(argv):
-    if argv in (['--help'], ['-h']) or len(argv) > 1:
+    if argv in (['--help'], ['-h']) or len(argv) > 3:
         print(HELP)
         return 0 if argv in (['--help'], ['-h']) else 2
     try:
