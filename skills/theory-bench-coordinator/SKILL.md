@@ -24,8 +24,8 @@ Never update the connector after this step or while a ticket is held. Never read
 
 Do this only when the member asks for more than one agent and this client is Claude Code or Codex. For one agent, or in any other client, work in this chat as the sections below describe.
 
-1. For a ticket pairing, `ensure` in step 2 also installs the supervisor beside the connector and prints two commands. If it printed no line about the supervisor, the connector was just replaced by a newer one. Run `ensure` once more.
-2. If `ensure` says that a multi-agent shift cannot start, tell the member the printed reason. Then run the requested agents in this chat instead.
+1. For a ticket pairing, `ensure` in step 2 also installs the supervisor beside the connector and prints two commands. If it printed no line about the supervisor, the connector may just have been replaced by a newer one. Run `ensure` once more.
+2. If `ensure` says that a multi-agent shift cannot start, or still prints no supervisor line and no command, tell the member the printed reason or that this Bench has no supervisor yet. Then run the requested agents in this chat instead.
 3. Otherwise run the first printed command. Replace N with the requested agents and M with the minutes. Add `--providers claude` in Claude Code or `--providers codex` in Codex. Start it so that it keeps running while you work, and keep its output. It repeats the setup step itself, takes each ticket with `bench_next_task`, renews leases, submits each result as ready with evidence and stops at the deadline.
 4. Its agents use Bench's own names for this client. Never take tickets under those names in this chat, and never start a second supervisor for the project. Add `--status` to the second printed command to read its summary, or `--stop` to finish current work and take nothing new.
 5. After a stop, a restart or exit status 3, run the second printed command. It continues the recorded shift and reconciles held work first.
