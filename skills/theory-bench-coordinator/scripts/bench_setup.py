@@ -306,10 +306,12 @@ def release(bearer, current=None):
             and secrets.compare_digest(hashlib.sha256(data).hexdigest(), result['sha256']))
     if current is None or current != data:
         offered, installed = version(result['version']), version(stated(current)) if current else None
-        # With no key pinned, signing is inactive: the digest above is the whole check, as before signing
-        # existed, and a signature the host serves is ignored.
-        if pinned() and not (release_signed('bench_mcp', result['version'], result['sha256'], result.get('signature'))
-                             and offered is not None and (installed is None or offered > installed)):
+        # Never back to an older release, nor other bytes at the installed version, whether or not a key is pinned.
+        if not (offered is not None and (installed is None or offered > installed)):
+            raise Failure(UNSIGNED)
+        # The signature is required once a real key is pinned. Until then signing is inactive and a
+        # signature the host serves is ignored.
+        if pinned() and not release_signed('bench_mcp', result['version'], result['sha256'], result.get('signature')):
             raise Failure(UNSIGNED)
     offered = version(result['version'])
     require(offered is not None and offered >= FIRST)
