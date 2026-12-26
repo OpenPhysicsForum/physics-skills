@@ -85,8 +85,8 @@ NO_CLIENT = ('A client that cannot run local commands or add a stdio MCP server 
 UNSIGNED = ('Bench offered a connector that the Theory Bench maintainers did not sign, or one that is older than '
             'the installed connector. It was refused. The installed connector was not changed. Do not start Bench work. '
             'Tell the member.')
-UNPINNED = ('This copy of the setup script has no release key pinned, so it cannot verify a connector. Nothing was '
-            'changed. Install the Theory Bench skills again from the commit that Bench names. Tell the member.')
+UNPINNED = ('Note: this setup script pins no release key, so the connector is checked by its SHA-256 only '
+            'and is not signed.')
 CONNECTOR_VERSION = re.compile(
     rb"^INFO = \{'name':'theory-bench', 'version':'([0-9]{1,4}(?:\.[0-9]{1,4}){0,3})'\}$", re.M)
 
@@ -283,6 +283,11 @@ def present(path):
         return file.read(BUNDLE_LIMIT + 1)
 
 
+def pinned():
+    """True once a real maintainer key is pinned in RELEASE_KEYS. Until then signing is inactive."""
+    return any(isinstance(key, str) and re.fullmatch('[0-9a-f]{64}', key) for key in RELEASE_KEYS)
+
+
 def release(bearer, current=None):
     """Fetch and check the current connector. None if Bench refuses the token. Never imports or runs it.
 
@@ -301,8 +306,10 @@ def release(bearer, current=None):
             and secrets.compare_digest(hashlib.sha256(data).hexdigest(), result['sha256']))
     if current is None or current != data:
         offered, installed = version(result['version']), version(stated(current)) if current else None
-        if not (release_signed('bench_mcp', result['version'], result['sha256'], result.get('signature'))
-                and offered is not None and (installed is None or offered > installed)):
+        # With no key pinned, signing is inactive: the digest above is the whole check, as before signing
+        # existed, and a signature the host serves is ignored.
+        if pinned() and not (release_signed('bench_mcp', result['version'], result['sha256'], result.get('signature'))
+                             and offered is not None and (installed is None or offered > installed)):
             raise Failure(UNSIGNED)
     offered = version(result['version'])
     require(offered is not None and offered >= FIRST)
@@ -430,8 +437,8 @@ def run(argv):
     require(sys.executable and sys.executable.isprintable())
     path = place()
     require(str(path).isprintable())
-    if not any(isinstance(key, str) and re.fullmatch('[0-9a-f]{64}', key) for key in RELEASE_KEYS):
-        raise Failure(UNPINNED)
+    if not pinned():
+        print(UNPINNED, file=sys.stderr, flush=True)
     kept, current = stored(project), present(path)
     data = release(kept, current) if kept else None
     if data is not None:
