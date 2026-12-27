@@ -292,7 +292,7 @@ def pinned():
     return any(isinstance(key, str) and re.fullmatch('[0-9a-f]{64}', key) for key in RELEASE_KEYS)
 
 
-def release(bearer, current=None, found=None):
+def release(bearer, current=None, found=None, installed=True):
     """Fetch and check the current connector. None if Bench refuses the token. Never imports or runs it.
 
     The SHA-256 in the reply proves nothing about who built the archive, because the same reply carries
@@ -302,6 +302,12 @@ def release(bearer, current=None, found=None):
     `found` is the path of a connector file that exists on this computer, or None when there is none.
     Only then may the installed version be missing. A file that exists and whose version cannot be read
     is never treated as no connector: the release is refused and the member is told to remove the file.
+
+    `installed` says that `current` is the file at the documented install location. Only that file is
+    exempt from the checks when the release is byte for byte the same. Any other file, such as an earlier
+    download, proves nothing about its own origin: the release is then always checked, with an equal
+    version allowed only for identical bytes, the signature required once a key is pinned, and the
+    version in the reply required to be the one the archive states.
     """
     status, result = post({'op': 'connector'}, bearer)
     if status in (401, 403):
@@ -312,12 +318,13 @@ def release(bearer, current=None, found=None):
     data = base64.b64decode(result['bundle'].encode('ascii'), validate=True)
     require(0 < len(data) <= BUNDLE_LIMIT
             and secrets.compare_digest(hashlib.sha256(data).hexdigest(), result['sha256']))
-    if current is None or current != data:
-        offered, installed = version(result['version']), version(stated(current)) if current else None
-        if found is not None and installed is None:
+    exempt = installed and current is not None and current == data
+    if not exempt:
+        offered, have = version(result['version']), version(stated(current)) if current else None
+        if found is not None and have is None:
             raise Failure(UNREADABLE.format(found))
         # Never back to an older release, nor other bytes at the installed version, whether or not a key is pinned.
-        if not (offered is not None and (installed is None or offered > installed)):
+        if not (offered is not None and (have is None or offered > have or (offered == have and current == data))):
             raise Failure(UNSIGNED)
         # The signature is required once a real key is pinned. Until then signing is inactive and a
         # signature the host serves is ignored.
@@ -331,7 +338,7 @@ def release(bearer, current=None, found=None):
         require(all(not item.is_dir() for item in items) and bundle.getinfo('__main__.py').file_size > 0
                 and sum(item.file_size for item in items) <= BUNDLE_LIMIT)
         require(bundle.testzip() is None)
-    require(current == data or stated(data) == result['version'])
+    require(exempt or stated(data) == result['version'])
     return data
 
 
@@ -461,7 +468,7 @@ def run(argv):
     kept, current = stored(project), present(found) if found else None
     if found is not None and version(stated(current) if current else None) is None:
         raise Failure(UNREADABLE.format(found))     # Before anything is sent or approved.
-    data = release(kept, current, found) if kept else None
+    data = release(kept, current, found, found == path) if kept else None
     if data is not None:
         changed = install(path, data)
         print(REPLACED.format(path))
@@ -473,7 +480,7 @@ def run(argv):
         raise Failure(NEED_FLAGS)
     config = approve(project, flags, nickname)
     try:
-        data = release(config['token'], current, found)
+        data = release(config['token'], current, found, found == path)
         require(data is not None)
         install(path, data)
         print(INSTALLED.format(path), flush=True)
