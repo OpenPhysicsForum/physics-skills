@@ -85,6 +85,9 @@ NO_CLIENT = ('A client that cannot run local commands or add a stdio MCP server 
 UNSIGNED = ('Bench offered a connector that the Theory Bench maintainers did not sign, or one that is older than '
             'the installed connector. It was refused. The installed connector was not changed. Do not start Bench work. '
             'Tell the member.')
+UNREADABLE = ('The file at {} is not a Theory Bench connector whose version can be read, so a release cannot be '
+              'compared with it. Nothing was changed. Do not run that file. Tell the member to remove it, or to run '
+              'the connector\'s uninstall command, and then to repeat the setup.')
 UNPINNED = ('Note: this setup script pins no release key, so the connector is checked by its SHA-256 only '
             'and is not signed.')
 CONNECTOR_VERSION = re.compile(
@@ -276,10 +279,11 @@ def present(path):
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except OSError:
         return None
+    info = os.fstat(fd)
+    if not stat.S_ISREG(info.st_mode) or info.st_size > BUNDLE_LIMIT:
+        os.close(fd)
+        return None
     with os.fdopen(fd, 'rb') as file:
-        info = os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or info.st_size > BUNDLE_LIMIT:
-            return None
         return file.read(BUNDLE_LIMIT + 1)
 
 
@@ -288,12 +292,16 @@ def pinned():
     return any(isinstance(key, str) and re.fullmatch('[0-9a-f]{64}', key) for key in RELEASE_KEYS)
 
 
-def release(bearer, current=None):
+def release(bearer, current=None, found=None):
     """Fetch and check the current connector. None if Bench refuses the token. Never imports or runs it.
 
     The SHA-256 in the reply proves nothing about who built the archive, because the same reply carries
     both. Unless the archive is byte for byte the one already installed, a pinned maintainer key must have
     signed its name, version and digest, and it must be newer than the installed one.
+
+    `found` is the path of a connector file that exists on this computer, or None when there is none.
+    Only then may the installed version be missing. A file that exists and whose version cannot be read
+    is never treated as no connector: the release is refused and the member is told to remove the file.
     """
     status, result = post({'op': 'connector'}, bearer)
     if status in (401, 403):
@@ -306,6 +314,8 @@ def release(bearer, current=None):
             and secrets.compare_digest(hashlib.sha256(data).hexdigest(), result['sha256']))
     if current is None or current != data:
         offered, installed = version(result['version']), version(stated(current)) if current else None
+        if found is not None and installed is None:
+            raise Failure(UNREADABLE.format(found))
         # Never back to an older release, nor other bytes at the installed version, whether or not a key is pinned.
         if not (offered is not None and (installed is None or offered > installed)):
             raise Failure(UNSIGNED)
@@ -326,10 +336,17 @@ def release(bearer, current=None):
 
 
 def place():
-    """The one documented location, unless only an earlier download in Downloads exists."""
+    """(where the connector is installed, the existing file a release is compared with or None).
+
+    The connector is installed to the one documented location and run only from there. A file there is
+    the installed connector. Without one, a download in Downloads from an earlier setup is only a
+    candidate: its bytes and version are compared with the release like an installed connector's, and
+    it is never run, replaced or moved."""
     home = Path.home()
     standard, legacy = home.joinpath(*STANDARD), home.joinpath(*LEGACY)
-    return legacy if legacy.is_file() and not legacy.is_symlink() and not os.path.lexists(standard) else standard
+    if os.path.lexists(standard):
+        return standard, standard
+    return standard, (legacy if os.path.lexists(legacy) else None)
 
 
 def write(path, data):
@@ -437,12 +454,14 @@ def run(argv):
     require(not flags or (re.fullmatch('[a-z,]+', flags) and set(flags.split(',')) <= FLAGS))
     require(not nickname or NICKNAME.fullmatch(nickname))
     require(sys.executable and sys.executable.isprintable())
-    path = place()
-    require(str(path).isprintable())
+    path, found = place()
+    require(str(path).isprintable() and (found is None or str(found).isprintable()))
     if not pinned():
         print(UNPINNED, file=sys.stderr, flush=True)
-    kept, current = stored(project), present(path)
-    data = release(kept, current) if kept else None
+    kept, current = stored(project), present(found) if found else None
+    if found is not None and version(stated(current) if current else None) is None:
+        raise Failure(UNREADABLE.format(found))     # Before anything is sent or approved.
+    data = release(kept, current, found) if kept else None
     if data is not None:
         changed = install(path, data)
         print(REPLACED.format(path))
@@ -454,7 +473,7 @@ def run(argv):
         raise Failure(NEED_FLAGS)
     config = approve(project, flags, nickname)
     try:
-        data = release(config['token'], current)
+        data = release(config['token'], current, found)
         require(data is not None)
         install(path, data)
         print(INSTALLED.format(path), flush=True)
