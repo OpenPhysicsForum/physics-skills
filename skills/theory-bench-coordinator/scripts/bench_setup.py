@@ -112,9 +112,8 @@ def version(text):
 
 # Release signing. See docs/release-signing.md. This block is the same text in bench_mcp.py and bench_setup.py.
 # Each entry is the 64 hexadecimal digits of an Ed25519 public key: the current key, then the next one, so
-# that a key can be rotated. An entry that is not 64 hexadecimal digits is ignored. With none, every release
-# is refused. The first is a placeholder until the owner pins the real key.
-RELEASE_KEYS = ('OWNER-MUST-PIN-THE-RELEASE-PUBLIC-KEY', '')
+# that a key can be rotated. Keep the second slot empty between rotations. Both files must pin the same keys.
+RELEASE_KEYS = ('a95e063f936d7d646032fd8f92bf416c239f859c29f68e1aa3e26237624a747c', '')
 RELEASE_NAMES = ('bench_mcp', 'bench_worker')
 _ED_P = 2**255 - 19
 _ED_L = 2**252 + 27742317777372353535851937790883648493
@@ -288,26 +287,16 @@ def present(path):
 
 
 def pinned():
-    """True once a real maintainer key is pinned in RELEASE_KEYS. Until then signing is inactive."""
+    """Whether RELEASE_KEYS contains a maintainer public key."""
     return any(isinstance(key, str) and re.fullmatch('[0-9a-f]{64}', key) for key in RELEASE_KEYS)
 
 
-def release(bearer, current=None, found=None, installed=True):
+def release(bearer, current=None, found=None):
     """Fetch and check the current connector. None if Bench refuses the token. Never imports or runs it.
 
-    The SHA-256 in the reply proves nothing about who built the archive, because the same reply carries
-    both. Unless the archive is byte for byte the one already installed, a pinned maintainer key must have
-    signed its name, version and digest, and it must be newer than the installed one.
-
-    `found` is the path of a connector file that exists on this computer, or None when there is none.
-    Only then may the installed version be missing. A file that exists and whose version cannot be read
-    is never treated as no connector: the release is refused and the member is told to remove the file.
-
-    `installed` says that `current` is the file at the documented install location. Only that file is
-    exempt from the checks when the release is byte for byte the same. Any other file, such as an earlier
-    download, proves nothing about its own origin: the release is then always checked, with an equal
-    version allowed only for identical bytes, the signature required once a key is pinned, and the
-    version in the reply required to be the one the archive states.
+    A copy installed before signing was activated may be unsigned. Check the signature even when
+    the host offers the same bytes. The installed file and any earlier download are read as data only.
+    An unreadable version blocks installation. The same version is allowed only for identical bytes.
     """
     status, result = post({'op': 'connector'}, bearer)
     if status in (401, 403):
@@ -318,19 +307,13 @@ def release(bearer, current=None, found=None, installed=True):
     data = base64.b64decode(result['bundle'].encode('ascii'), validate=True)
     require(0 < len(data) <= BUNDLE_LIMIT
             and secrets.compare_digest(hashlib.sha256(data).hexdigest(), result['sha256']))
-    exempt = installed and current is not None and current == data
-    if not exempt:
-        offered, have = version(result['version']), version(stated(current)) if current else None
-        if found is not None and have is None:
-            raise Failure(UNREADABLE.format(found))
-        # Never back to an older release, nor other bytes at the installed version, whether or not a key is pinned.
-        if not (offered is not None and (have is None or offered > have or (offered == have and current == data))):
-            raise Failure(UNSIGNED)
-        # The signature is required once a real key is pinned. Until then signing is inactive and a
-        # signature the host serves is ignored.
-        if pinned() and not release_signed('bench_mcp', result['version'], result['sha256'], result.get('signature')):
-            raise Failure(UNSIGNED)
-    offered = version(result['version'])
+    offered, have = version(result['version']), version(stated(current)) if current else None
+    if found is not None and have is None:
+        raise Failure(UNREADABLE.format(found))
+    if not (offered is not None and (have is None or offered > have or (offered == have and current == data))):
+        raise Failure(UNSIGNED)
+    if pinned() and not release_signed('bench_mcp', result['version'], result['sha256'], result.get('signature')):
+        raise Failure(UNSIGNED)
     require(offered is not None and offered >= FIRST)
     with zipfile.ZipFile(io.BytesIO(data)) as bundle:
         items = bundle.infolist()
@@ -338,7 +321,7 @@ def release(bearer, current=None, found=None, installed=True):
         require(all(not item.is_dir() for item in items) and bundle.getinfo('__main__.py').file_size > 0
                 and sum(item.file_size for item in items) <= BUNDLE_LIMIT)
         require(bundle.testzip() is None)
-    require(exempt or stated(data) == result['version'])
+    require(stated(data) == result['version'])
     return data
 
 
@@ -468,7 +451,7 @@ def run(argv):
     kept, current = stored(project), present(found) if found else None
     if found is not None and version(stated(current) if current else None) is None:
         raise Failure(UNREADABLE.format(found))     # Before anything is sent or approved.
-    data = release(kept, current, found, found == path) if kept else None
+    data = release(kept, current, found) if kept else None
     if data is not None:
         changed = install(path, data)
         print(REPLACED.format(path))
@@ -480,7 +463,7 @@ def run(argv):
         raise Failure(NEED_FLAGS)
     config = approve(project, flags, nickname)
     try:
-        data = release(config['token'], current, found, found == path)
+        data = release(config['token'], current, found)
         require(data is not None)
         install(path, data)
         print(INSTALLED.format(path), flush=True)
