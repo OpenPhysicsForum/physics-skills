@@ -239,10 +239,10 @@ def post(body, bearer=None):
         conn.close()
 
 
-def stored(project):
+def stored(project, requested=None):
     """An existing pairing's token, so an older connector is replaced without a new approval. None if unusable."""
     folder = Path.home() / '.config' / 'theory-bench'
-    for scope in SCOPES:
+    for scope in ((requested,) if requested else SCOPES):
         name = project + ('.json' if scope == 'files' else '.' + scope + '.json')
         try:
             fd = os.open(folder / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
@@ -448,7 +448,16 @@ def run(argv):
     require(str(path).isprintable() and (found is None or str(found).isprintable()))
     if not pinned():
         print(UNPINNED, file=sys.stderr, flush=True)
-    kept, current = stored(project), present(found) if found else None
+    # An explicit ticket request must not silently reuse a log-only pairing,
+    # or a pairing without the requested file scope. Each new grant still
+    # goes through the member's own approval screen.
+    options = set(flags.split(','))
+    requested = None
+    if 'tickets' in options:
+        requested = ('team' if 'handoffs' in options else 'tasks') + ('_files' if 'files' in options else '')
+    kept = stored(project, requested) if requested else stored(project)
+    current = present(found) if found else None
+    next_step = NEXT.format(command(path), project) + (' ' + requested if requested else '')
     if found is not None and version(stated(current) if current else None) is None:
         raise Failure(UNREADABLE.format(found))     # Before anything is sent or approved.
     data = release(kept, current, found) if kept else None
@@ -457,7 +466,7 @@ def run(argv):
         print(REPLACED.format(path))
         if changed:
             print(RELOAD)
-        print(NEXT.format(command(path), project))
+        print(next_step)
         return 0
     if not flags:
         raise Failure(NEED_FLAGS)
@@ -476,7 +485,7 @@ def run(argv):
     except BaseException:
         raise Failure(ORPHAN) from None
     print(RELOAD)
-    print(NEXT.format(command(path), project))
+    print(next_step)
     print(NO_CLIENT)
     return 0
 
