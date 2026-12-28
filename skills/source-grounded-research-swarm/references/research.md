@@ -29,6 +29,14 @@ For definitions-only Lean work, additionally read
 
 For a derivation, choose a check that would distinguish the proposed answer from a plausible error. For example, if exchanging a derivative and an integral, have one worker state a sufficient domination bound and another probe the endpoint where it might fail. If the bound holds only away from zero, restrict the conclusion and flag the unresolved endpoint when requested.
 
+## Hand off one scientific result
+
+Give the next worker the exact question, source revision and locator, conventions and the evidence they may rely on. Identify which material is advisory and needs an independent derivation. If the worker is meant to recompute blind, withhold the proposed value and earlier verdicts until their result is saved.
+
+Check two things separately. Does each submitted result survive its own test? Do those results together answer the original question? An existence proof and a stability estimate for one solution can both be right while the requested uniqueness theorem is still missing. Preserve the two results and name the missing implication.
+
+On correction, distinguish a flaw at its source from concern inherited by a later result. Re-read the affected uses in the old and new revisions. A second proof can rescue a conclusion. A second concern can keep it open. Re-run the disputed check before carrying a review forward. If a project already records these decisions, use that history instead of creating a competing copy.
+
 ## Developing a paper
 
 Start from the original note, the user's latest direction and the collaboration's decisions. Keep a short private record on the board with source locations and the current manuscript revision. Preserve the original separately. Distinguish project contributions, prior literature, proposed extensions and verified results. Never infer authorship from a commit, citation or generated summary.

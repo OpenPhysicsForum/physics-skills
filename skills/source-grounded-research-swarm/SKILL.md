@@ -2,7 +2,7 @@
 name: source-grounded-research-swarm
 description: Coordinate an explicitly requested swarm ($swarm) including persistent /goal teams, paper development, resumption and handoff audits. Divide research claims, code changes or infrastructure work among workers, arrange independent checks and integrate results across authorized providers. Ordinary debugging, research questions and discussions of swarm design do not launch workers.
 metadata:
-  version: "2.7.0"
+  version: "2.8.0"
 ---
 
 # Swarm

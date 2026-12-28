@@ -3,9 +3,13 @@ name: file-replacements
 description: Review arXiv revisions, superseded notes and scratch dates when a project imports a paper, replaces a file, audits its claim map or runs the file-replacements maintenance task.
 ---
 
-Use the project's maintenance queue and the contributor's authorized scope. Run `python3 maintenance/skills/file-replacements/scripts/review.py` from the project root. In the shared skill, use the copy in this skill's scripts folder. The default scan only reads local records.
+# Review a file replacement
+
+Work from the project root within the contributor's authorized scope. Run `python3 /path/to/file-replacements/scripts/review.py` with the actual path to the bundled [review script](scripts/review.py). The default scan only reads local records. For a citation question alone, compare the requested passages without changing file history.
 
 Group paper versions by base arXiv ID. A versionless citation identifies a paper but supplies no revision number. Check the paper's own versioned source, the contribution and the indexed document path before pairing revisions. A citation in another paper, a shared title, or a similar filename alone is insufficient. For non-arXiv files compare the work, provenance, paths and Git rename evidence. Flag parallel alternatives, uncertain relationships and branches for review.
+
+Before proposing a replacement, compare the cited equations and the hypotheses in both editions. A new label can still denote the old statement. An unchanged label can now contain a weaker bound. Identify the affected uses separately from the file move and leave scientific status changes for review.
 
 Show the old and new paths, document identity, revision numbers, proposed archive time and evidence. Preserve the existing contribution IDs, attribution, research timestamps and stable claim IDs. Confirm the scope before moving anything. A newer version can coexist with an older version. Use the actual retirement date when known. Mark an approved estimate as inferred. Never infer a date from Git import time.
 

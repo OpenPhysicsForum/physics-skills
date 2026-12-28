@@ -56,6 +56,19 @@ async def main():
                           "contributions": [dict(id="U", title="U", summary="text", claims=["A","D"], authors=["y"])]}.items():
             (d / (key + ".json")).write_text(json.dumps(data))
         await check(root, True)
+        # A duplicate inside one record can silently replace its attribution.
+        for filename, field in (("authors.json", "x"), ("claims.json", "credit"),
+                                ("contributions.json", "authors")):
+            path = d / filename
+            saved = path.read_text()
+            path.write_text(saved.replace("{", '{"' + field + '": "discarded", ', 1))
+            try:
+                load(root)
+            except ValueError as exc:
+                assert "Duplicate JSON field" in str(exc)
+            else:
+                raise AssertionError(f"Duplicate field accepted in {filename}")
+            path.write_text(saved)
         p = d / "claims.json"
         p.write_text(json.dumps(claims * 2))
         for i in range(2):

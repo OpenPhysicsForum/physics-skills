@@ -19,7 +19,7 @@ An integer target means exactly that many slides unless the user says approximat
 
 Use the existing explanation as the organizational starting point and the original work as the authority for scientific claims. Check its edition and any recorded gaps or review limitations. Reuse satisfactory source work instead of starting over. If no structured outline exists, reconstruct the argument using the parent skill before choosing slides; creating an entire wiki website is not a prerequisite for a talk.
 
-Reuse the reader's verified Supporting Materials collection. If one has not been prepared, use [scientific-work-supporting-materials](../scientific-work-supporting-materials/SKILL.md) to find useful talks, code, data, and supplements for this work. Keep it separate from scientific citations; link to the reader's collection or place it outside the slides so it does not change the requested count. Honor any restriction on online search and record unavailability honestly.
+Reuse the reader's verified Supporting Materials collection. If one has not been prepared, use [scientific-work-supporting-materials](../scientific-work-supporting-materials/SKILL.md) to find useful talks, code, data, and supplements for this work. Keep it separate from scientific citations; link to the reader's collection or place it outside the slides so it does not change the requested count. Keep unpublished work local. Use only supplied material for a private talk unless the researcher has specified public search terms or authorized disclosure. Record any coverage gaps.
 
 ## Plan the story before the slides
 

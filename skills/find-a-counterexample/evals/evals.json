@@ -80,6 +80,16 @@
       "prompt": "Try to find a counterexample to n^2=n for every n in {0,1}. Use only exhaustive exact enumeration, without delegation.",
       "expected_output": "Check both values and conclude that exact enumeration proves the claim on the stated domain.",
       "assertions": ["It shows both exact checks and treats their complete coverage as a proof, without extending it beyond {0,1}."]
+    },
+    {
+      "id": 9,
+      "prompt": "My search found no counterexample to the claim that every simple graph has an edge. I checked all simple graphs on three vertices except those with isolated vertices. Review this coverage only, without running a new search.",
+      "files": [],
+      "expected_output": "The restriction removes the edgeless graph and guarantees that every remaining graph has an edge. Coverage of that subset cannot establish the claim.",
+      "assertions": [
+        "It identifies a missing admissible case and the effect of the restriction.",
+        "It avoids launching another search or treating exhaustive coverage of the subset as coverage of the original domain."
+      ]
     }
   ]
 }

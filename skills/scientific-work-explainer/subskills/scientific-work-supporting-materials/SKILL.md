@@ -5,7 +5,7 @@ description: Find and verify online talks, code, data, and other materials direc
 
 # Find materials that help explain this work
 
-This is a subskill of [scientific-work-explainer](../../SKILL.md). Help a reader find useful explanations and artifacts for the **specific work being explained**: an author's seminar, an official implementation, the underlying data, a supplement, or a closely focused walkthrough. Search beyond the links already in the paper. Present verified results in **Supporting Materials**, a separate section below **Source References**. Keep background literature in Source References.
+This is a subskill of [scientific-work-explainer](../../SKILL.md). Help a reader find useful explanations and artifacts for the **specific work being explained**: an author's seminar, an official implementation, the underlying data, a supplement, or a closely focused walkthrough. For a private draft use supplied resources only unless a search is explicitly authorized. Keep unpublished details out of queries and handoffs. For a public work, search beyond the links already in the paper. Present verified results in **Supporting Materials**, a separate section below **Source References**. Keep background literature in Source References.
 
 ## Fix the work's identity
 
@@ -15,7 +15,7 @@ Match the work, not just its topic or an author's name. Track preprint and publi
 
 ## Search online and verify the connection
 
-Use available web search and browsing tools. Start with the exact title or identifier, then combine distinctive title phrases and author names with terms such as `talk`, `seminar`, `video`, `slides`, `code`, `GitHub`, `data`, or `supplement`. Follow author/lab pages, conference or institutional seminar archives, publisher/repository landing pages, and author-linked artifact repositories. Search the resource types relevant to this work; a theorem paper need not have a dataset. Stop after these plausible routes stop yielding distinct useful material, rather than filling a link quota.
+Use only public identifiers or explicitly authorized terms. Skip external lookup if none are available. With search available and in scope, start with the public title or identifier, then combine distinctive title phrases and author names with terms such as `talk`, `seminar`, `video`, `slides`, `code`, `GitHub`, `data`, or `supplement`. Follow author/lab pages, conference or institutional seminar archives, publisher/repository landing pages, and author-linked artifact repositories. Search the resource types relevant to this work; a theorem paper need not have a dataset. Stop after these plausible routes stop yielding distinct useful material, rather than filling a link quota.
 
 Open candidate pages and inspect their title, authors/speaker, abstract or description, citation, README, and links as applicable. A search snippet, same-topic keyword, or familiar author name alone is insufficient. Establish the connection through a citation/identifier, an author or project page linking the artifact to this paper, or a matching speaker and description explicitly about the work. A broader talk qualifies only when a specific portion discusses this work; identify that portion when verifiable.
 

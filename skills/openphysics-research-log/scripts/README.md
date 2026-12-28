@@ -31,13 +31,19 @@ For a trusted checkout, append `"--write"` after the project path in the argumen
 2. Show the returned diff for review. Only after approval call `apply_contribution` with its `draft_id` and `approved=true`. Only the latest draft in this session is valid. Changes to Git history or log files invalidate the preview. This writes local files and refreshes the read tools. It never stages, commits or pushes. Restart after outside edits.
 3. Follow the project commit skill, include the returned `Contribution-ID` trailer once, then call `contribution_commits` to resolve explicit hashes and Git trailers. Shared historical links are reported separately.
 
-For example, a new research question can use this request in a test project with no prior records.
+The writer checks the proposed contribution and each proposed chip against the bundled rules. If the project supplies `claim.schema.json` or `contribution.schema.json` in `.openphysics/research/`, the corresponding records must also pass those rules. Existing records outside the proposal keep their fields. If a project forbids `flags`, stop and report the conflict. The writer requires a flag and never changes the schemas.
+
+The writer accepts a subset of JSON Schema Draft 2020-12 for object records. It supports property and item types, required fields, boolean `additionalProperties`, enumerations, length and item counts, unique items, the two bundled patterns and zoned `date-time` values with seconds. It rejects references and unsupported schemas before returning a draft. Adding, removing or editing either schema invalidates a pending draft.
+
+Only Slack contributions need an existing `slack.md`. The writer never creates it.
+
+For example, a test project with no prior records and a note at `notes/endpoint.md` can use this request.
 
 ```json
 {
   "new_authors": {"local:ada": "Ada"},
   "chips": [{"id":"endpoint","title":"Area at a focal endpoint","claim":"Does the area estimate extend to a focal endpoint?","status":"open","credit":["local:ada"],"inputs":[]}],
-  "contribution": {"id":"endpoint-test","authors":["local:ada"],"title":"Focal endpoints in the area comparison","summary":"The estimate leaves the focal endpoint untreated.","at":"2026-12-15T10:00:00Z","flags":["Notes"],"claims":["endpoint"]}
+  "contribution": {"id":"endpoint-test","authors":["local:ada"],"title":"Focal endpoints in the area comparison","summary":"The estimate leaves the focal endpoint untreated.","at":"2026-12-15T10:00:00Z","flags":["Notes"],"claims":["endpoint"],"files":["notes/endpoint.md"],"sources":[],"commits":[]}
 }
 ```
 

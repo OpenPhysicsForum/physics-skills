@@ -2,7 +2,7 @@
 name: writing-editor
 description: Draft prose from notes or revise existing writing for a particular reader. Use for unclear arguments, dense sentences, generic AI-sounding prose, or edits that should preserve an author's voice. Skip verbatim transcription, ordinary answers, and code-only tasks.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Writing editor
@@ -24,6 +24,10 @@ For existing work, privately summarize what each paragraph contributes. Look for
 - Look for language that could be pasted into any article on the subject. Try deleting the announcement of significance, theatrical contrast, generic praise or concluding slogan. If information disappears, restore the specific point it carried. Replace empty transitions with the actual relation between ideas when known.
 - Read several paragraphs together. Listen for identical openings, compulsory groups of three, repeated punchlines or a bold heading on every thought. Keep patterns that help comparison or carry the writer's rhythm. No punctuation mark or word proves AI authorship.
 - Keep the details another writer would be unlikely to supply. A dry aside, a precise objection or an unresolved hesitation can carry the point. Leave effective prose alone.
+
+## When an edit touches a calculation
+
+Compare the old and new sentences as claims. Read “for each fixed mass” and “uniformly in mass” with the quantifiers written out. Check which parameters the implicit constant may depend on. Preserve equation labels, citations, signs and the order of limits. For a prose-only request, flag an unsupported implication separately and leave the scientific decision with the author.
 
 ## Worked decisions
 

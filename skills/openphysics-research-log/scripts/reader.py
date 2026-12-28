@@ -20,11 +20,17 @@ def load(root: Path):
         if folder.is_symlink() or not folder.is_dir():
             raise ValueError(f"Expected a real directory at {folder}")
 
+    def unique_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("Duplicate JSON field")
+        return fields
+
     def read(name):
         p = folder / (name + ".json")
         if p.is_symlink() or not p.is_file():
             raise ValueError(f"Expected a regular file at {p}")
-        return json.loads(p.read_text(encoding="utf-8"))
+        return json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
 
     def records(name, strings, arrays):
         rows = read(name)

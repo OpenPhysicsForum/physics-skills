@@ -5,6 +5,8 @@ description: Read OpenPhysics research logs, trace a claim to files and contribu
 
 # OpenPhysics research log
 
+Use the project’s Git ledger once. Read the changed argument in its original form. The researcher need not label assumptions or fill in a form. Extract proposed links from the source and check the actual use. A mention, a repeated agent answer, a ticket update or an unchanged rerun earns no new entry. Keep a failed check when it rules out a possibility or changes the conclusion. A second proof supports the same claim unless its scope differs.
+
 For Theory Bench goals, use the shared harness end to end. Follow $theory-bench-coordinator or $theory-bench-worker for your role when installed. Confirm a live assignment before work. Submit project-safe drafts and reviews on that ticket. Use the trusted release adapter for the reviewed note, claim graph and research log. Verify main and the Bench import, then read back the completed ticket with its research SHA. On interruption retry the same release. Never substitute a standalone run or direct publication for a missing harness step. Repair the harness first.
 
 
@@ -17,7 +19,7 @@ First identify the project and the requested result. Distinguish the hosted Benc
 ## Find the evidence
 
 - For a connected Bench session read `bench_research_log_guide`, then `bench_research_log` with `view="tree"`. Read the relevant entry by ID and check dependencies, work in progress and review state. Use the current tool descriptions for the available scope.
-- For claims in a checkout, use the [local MCP server](scripts/README.md) or inspect `.openphysics/research/` directly. Start with `search_research`, then `get_contribution` or `get_claim`. Restart the reader after edits or pulls. Follow each input and check the cited revision. Treat downstream results as candidates for rechecking. An empty snapshot or unresolved reference leaves a coverage gap.
+- For claims in a checkout, use the [local MCP server](scripts/README.md) or inspect `.openphysics/research/` directly. Start with `search_research`, then `get_contribution` or `get_claim`. Restart the reader after edits or pulls. Follow each input and check the cited revision. Treat downstream results as candidates for rechecking. When a premise changes, trace the old uses as well as the new ones. A removed edge can hide an earlier reliance. Flag changed proofs or figures explicitly even when the claim text is identical. An empty snapshot or unresolved reference leaves a coverage gap.
 - Resolve author and credit IDs through `authors.json`. Cite stable IDs and file paths with revisions. A chip label such as C031 is for display. Use the underlying claim ID for joins. Never infer credit from a commit author, importer, or a model’s assertion. If the evidence conflicts, report both sources and leave credit unresolved.
 
 ## Write or revise a claim
@@ -27,6 +29,8 @@ First identify the project and the requested result. Distinguish the hosted Benc
 3. Compare hypotheses and conclusions across all sources. Attach equivalent formal and informal evidence to one claim. Preserve the ID on correction. Link weaker or partial results separately. Ask for review if equivalence or interpretation is uncertain.
 4. Retain supporting declarations, pinned files and lines in source metadata. Keep identifiers, code, chronology and attribution out of the prose. Preserve established terms such as Wilson loops. Distinguish conjectures, numerical checks, conditional results and proofs. A mention leaves status unchanged. A proposed proof still needs review.
 
+When turning a calculation into claims, separate an assumption from a result if another argument could reuse or dispute it independently. Keep an unproved premise visible. Verify the supporting edges from the argument, including cases where two premises are required together. Preserve an independent derivation even if the first route is shorter. Where a human decision is needed, list just the affected result, why the decision matters and the choice still open.
+
 ## Record a contribution
 
 1. Resolve credit and use the latest contributing source time in UTC. Keep at most one record per researcher per project in any three-hour window. Reuse its ID even across intervening posts by others. Beyond three hours, merge small follow-ups or split distinct scientific changes. Preserve every result, correction, file, source and credit.
@@ -35,7 +39,7 @@ First identify the project and the requested result. Distinguish the hosted Benc
 
 For [reviewed local edits](scripts/README.md#reviewed-local-edits), enable writes only when authorized. Call `draft_contribution`, review the diff and call `apply_contribution` only after approval. Validate against project schemas. Run the project commit skill before committing and resolve the trailer with `contribution_commits`.
 
-For a hosted milestone, use `bench_draft_update` for an existing thread or `bench_draft_entry` for a new one. Check the tool schema for action, text, commit and current work token. Return the private review link. If the form cannot represent the evidence, return a draft in chat and explain the gap. Reread on conflict. Publishing requires separate authority.
+For published work, link the existing contribution. Never create an extra Bench entry or run the local writer for the same submission. For an explicitly requested work-in-progress update outside the publication process, use `bench_draft_update` for an existing thread or `bench_draft_entry` for a new one. Check the tool schema for action, text, commit and current work token. Return the private review link. If the form cannot represent the evidence, return a draft in chat and explain the gap. Reread on conflict. Publishing requires separate authority.
 
 ### Log a Slack thread on request
 
