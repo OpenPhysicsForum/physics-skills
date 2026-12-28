@@ -20,6 +20,8 @@ Run from the project root. SCRIPT below means the path to [scripts/check.py](scr
 
 ## Chip review
 
+A scientific claim can be stated in ordinary prose, in equations or across several passages. No theorem environment or LaTeX label is required. Check the entire changed argument even if automatic extraction returns some candidates.
+
 The suggestion command runs ResearchCircuit collection locally on the previous and staged versions of each supported changed file. It uses temporary copies, ignores scratch and pure moves, and reports unresolved files under `manualReview`. No external worker is needed. Do not run untrusted project code. For a project without a trusted checkout, use an installed ResearchCircuit directory or flag manual review explicitly.
 
 The committing agent must compare the proposals with the actual staged hunks and the existing project chips. For each candidate ask yourself whether you agree. Accept, revise or reject it and give a short reason. Inspect changed assumptions, signs, scope, proof details and dependencies. An unchanged statement can have new evidence. Ignore unrelated statements in the same file. Reconcile renamed statements, deleted sources and ambiguous matches manually. Check prose and missing inputs even when the scanner finds nothing. Never infer a retraction from a removed file. Do not import generated IDs, placeholder dates, credit or statuses.

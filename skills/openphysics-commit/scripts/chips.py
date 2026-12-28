@@ -55,7 +55,7 @@ def candidates(before, after, path, claims):
                    statementMatches=exact, titleOnly=[i for i in titles if i not in exact])
 
 
-def extract(rc, python, temp, tree, path):
+def extract(rc, python, temp, tree, path, manual=None):
     rev = tree + ":" + path
     blob = subprocess.run(["git", "cat-file", "blob", rev], capture_output=True)
     if blob.returncode:
@@ -66,8 +66,22 @@ def extract(rc, python, temp, tree, path):
         source.mkdir()
         (source / Path(path).name).write_bytes(blob.stdout)
         out = root / "draft"
-        subprocess.run([python, "-B", str(rc), "collection", str(source), "--out", str(out)],
-                       cwd=root, check=True, capture_output=True, timeout=60)
+        result = subprocess.run([python, "-B", str(rc), "collection", str(source), "--out", str(out)],
+                                cwd=root, capture_output=True, timeout=60)
+        # A structural scan can miss scientific content on either side of a diff.
+        # Never display raw CLI output or interpret arbitrary failures as empty files.
+        if result.returncode and b"No claim candidates. Supply reviewed source readings." in result.stderr:
+            if manual is not None:
+                manual.append([path, ("HEAD" if tree else "staged") +
+                               " has no automatic candidates. Review prose, equations and assumptions directly."])
+            return []
+        result.check_returncode()
+        audit = out / "audit.json"
+        if manual is not None and audit.is_file():
+            unresolved = json.loads(audit.read_text()).get("unresolved", [])
+            if unresolved:
+                manual.append([path, ("HEAD" if tree else "staged") +
+                               " has unresolved source passages or references. Check the full argument."])
         sources = json.loads((out / "sources.json").read_text())
         return [{k: r[k] for k in ("title", "claim", "source", "original_inputs") if k in r}
                 for group in sources.values() for r in group]
@@ -103,10 +117,11 @@ def review(claims):
                 report["manualReview"].append([path, "check Git status " + status])
                 continue
             try:
-                old = [] if status == "A" else extract(rc, python, temp, "HEAD", path)
-                new = [] if status == "D" else extract(rc, python, temp, "", path)
+                old = [] if status == "A" else extract(rc, python, temp, "HEAD", path, report["manualReview"])
+                new = [] if status == "D" else extract(rc, python, temp, "", path, report["manualReview"])
                 report["proposals"].extend(candidates(old, new, path, claims))
-                if (not new and status != "D") or (not old and status != "A"):
+                if ((not new and status != "D") or (not old and status != "A")) and not any(
+                        item[0] == path for item in report["manualReview"]):
                     report["manualReview"].append([path, "no statements recovered on one side"])
             except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
                 report["manualReview"].append([path, type(error).__name__ + " during extraction"])
